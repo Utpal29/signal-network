@@ -1,0 +1,62 @@
+import { useEffect } from 'react';
+import { useGame } from '../state/store';
+import { isGate } from '../sim/circuit';
+
+export function HUD() {
+  const level = useGame((s) => s.level);
+  const selection = useGame((s) => s.selection);
+  const circuit = useGame((s) => s.circuit);
+  const message = useGame((s) => s.message);
+  const hintVisible = useGame((s) => s.hintVisible);
+  const deleteSelected = useGame((s) => s.deleteSelected);
+  const fitToView = useGame((s) => s.fitToView);
+  const setMessage = useGame((s) => s.setMessage);
+  const useHint = useGame((s) => s.useHint);
+  const goToMenu = useGame((s) => s.goToMenu);
+
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(() => setMessage(null), 1800);
+    return () => clearTimeout(t);
+  }, [message, setMessage]);
+
+  if (!level) return null;
+
+  const deletable =
+    selection?.kind === 'wire' ||
+    (selection?.kind === 'node' && !!circuit.nodes[selection.id] && isGate(circuit.nodes[selection.id].kind));
+
+  return (
+    <>
+      <div className="hud-top">
+        <div className="hud-left">
+          <button className="btn ghost" onClick={goToMenu} title="Back to levels">
+            ‹ Levels
+          </button>
+          <div className="level-card">
+            <h1>{level.title}</h1>
+            <p>{level.brief}</p>
+            {hintVisible && <p className="hint-text">💡 {level.hint}</p>}
+          </div>
+        </div>
+        <div className="hud-actions">
+          {deletable && (
+            <button className="btn danger" onClick={deleteSelected}>
+              Delete
+            </button>
+          )}
+          {!hintVisible && (
+            <button className="btn" onClick={useHint}>
+              Hint
+            </button>
+          )}
+          <button className="btn" onClick={fitToView}>
+            Fit
+          </button>
+        </div>
+      </div>
+      {message && <div className="toast">{message}</div>}
+      <div className="hint">Tap a port then a target to wire · tap an input to flip it · drag to pan · long-press to delete</div>
+    </>
+  );
+}

@@ -1,0 +1,58 @@
+import { useEffect, useState } from 'react';
+import { useGame } from '../state/store';
+import { Board } from './Board';
+import { Palette } from './Palette';
+import { HUD } from './HUD';
+import { Controls } from './Controls';
+import { TruthTable } from './TruthTable';
+import { Victory } from './Victory';
+import { LevelSelect } from './LevelSelect';
+
+/** True when the viewport is taller than it is wide (portrait). */
+function usePortrait(): boolean {
+  const [portrait, setPortrait] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight > window.innerWidth,
+  );
+  useEffect(() => {
+    const update = () => setPortrait(window.innerHeight > window.innerWidth);
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+  return portrait;
+}
+
+function RotateScreen() {
+  return (
+    <div className="rotate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <rect x="3" y="7" width="18" height="10" rx="2" />
+        <path d="M7 3.5l-2 2 2 2M17 20.5l2-2-2-2" />
+      </svg>
+      <strong>Rotate your device</strong>
+      <p>Signal Network is designed for landscape. Turn your device sideways to play.</p>
+    </div>
+  );
+}
+
+export function App() {
+  const portrait = usePortrait();
+  const screen = useGame((s) => s.screen);
+  if (portrait) return <RotateScreen />;
+  if (screen === 'menu') return <LevelSelect />;
+  return (
+    <div className="app">
+      <Palette />
+      <div className="board-wrap">
+        <Board />
+        <HUD />
+        <Controls />
+      </div>
+      <TruthTable />
+      <Victory />
+    </div>
+  );
+}

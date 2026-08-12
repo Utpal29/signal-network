@@ -1,0 +1,19 @@
+{
+  "id": "level-08",
+  "title": "Exactly one",
+  "brief": "The output turns on when exactly one input is on — not both, not neither.",
+  "inputs": [
+    { "id": "A", "label": "A" },
+    { "id": "B", "label": "B" }
+  ],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "NOT": 2, "AND": 2, "OR": 2 },
+  "tests": [
+    { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1 }, "out": { "OUT": 0 } }
+  ],
+  "parGates": 4,
+  "hint": "\"At least one\" is easy. Now subtract the case where both are on."
+}

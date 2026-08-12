@@ -1,0 +1,41 @@
+/**
+ * Level registry. Imports the campaign JSON and exposes it as validated
+ * {@link LevelSpec}s in play order. Loading throws if any level is malformed so
+ * a bad edit fails fast (and is covered by tests).
+ */
+
+import { LevelSpec } from '../sim/types';
+import { validateLevel } from './schema';
+
+import level01 from './levels/level-01.json';
+import level02 from './levels/level-02.json';
+import level03 from './levels/level-03.json';
+import level04 from './levels/level-04.json';
+import level05 from './levels/level-05.json';
+import level06 from './levels/level-06.json';
+import level07 from './levels/level-07.json';
+import level08 from './levels/level-08.json';
+import level09 from './levels/level-09.json';
+import level10 from './levels/level-10.json';
+
+const RAW_LEVELS: unknown[] = [
+  level01, level02, level03, level04, level05,
+  level06, level07, level08, level09, level10,
+];
+
+export function loadLevels(raw: unknown[]): LevelSpec[] {
+  return raw.map((r, i) => {
+    const result = validateLevel(r);
+    if (!result.ok) {
+      const detail = result.errors.map((e) => `${e.path}: ${e.message}`).join('; ');
+      throw new Error(`invalid level at index ${i}: ${detail}`);
+    }
+    return result.level;
+  });
+}
+
+export const LEVELS: LevelSpec[] = loadLevels(RAW_LEVELS);
+
+export function getLevel(id: string): LevelSpec | undefined {
+  return LEVELS.find((l) => l.id === id);
+}

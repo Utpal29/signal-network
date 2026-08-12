@@ -1,0 +1,151 @@
+import { useEffect, useRef } from 'react';
+import { SPEED_MS, TRAVEL, useGame } from '../state/store';
+import { screenToWorld } from '../render/camera';
+import { Vec } from '../render/geometry';
+import { hitTest } from '../render/picking';
+import { draw } from '../render/board';
+import { sampleWave } from '../render/animation';
+import { evaluate, EvalResult } from '../sim/evaluate';
+import { Circuit } from '../sim/types';
+import { GestureController, GestureHandlers } from '../render/input';
+
+/** Evaluate for colouring; tolerate an invalid (mid-edit) circuit. */
+function safeEvaluate(circuit: Circuit, inputs: Record<string, boolean>): EvalResult | null {
+  try {
+    return evaluate(circuit, inputs);
+  } catch {
+    return null;
+  }
+}
+
+/** Build gesture handlers that read live store state (avoids stale closures). */
+function makeHandlers(pointerWorld: { current: Vec | null }): GestureHandlers {
+  return {
+    onPointerMove(screen) {
+      const s = useGame.getState();
+      pointerWorld.current = screenToWorld(s.camera, screen);
+    },
+    onTap(screen) {
+      const s = useGame.getState();
+      if (s.armedGate) {
+        s.placeGate(screenToWorld(s.camera, screen));
+        return;
+      }
+      const pick = hitTest(s.circuit, s.camera, screen);
+      switch (pick.kind) {
+        case 'output':
+          s.beginWire(pick.node);
+          break;
+        case 'input':
+          if (s.pendingSource) s.completeWire(pick.node, pick.port);
+          else s.select({ kind: 'node', id: pick.node });
+          break;
+        case 'node': {
+          // Tapping an input terminal toggles its value; other nodes select.
+          const node = s.circuit.nodes[pick.node];
+          if (node?.kind === 'input' && node.terminal) s.toggleInput(node.terminal);
+          else s.select({ kind: 'node', id: pick.node });
+          break;
+        }
+        case 'wire':
+          s.select({ kind: 'wire', id: pick.wire });
+          break;
+        case 'empty':
+          if (s.pendingSource) s.cancelWire();
+          else s.clearSelection();
+          break;
+      }
+    },
+    onLongPress(screen) {
+      const s = useGame.getState();
+      const pick = hitTest(s.circuit, s.camera, screen);
+      if (pick.kind === 'node') s.deleteNode(pick.node);
+      else if (pick.kind === 'wire') s.deleteWire(pick.wire);
+    },
+    onDoubleTap() {
+      useGame.getState().fitToView();
+    },
+    onPanStart() {},
+    onPan(dx, dy) {
+      useGame.getState().panCamera(dx, dy);
+    },
+    onPanEnd() {},
+    onPinch(factor, center) {
+      useGame.getState().zoomCamera(factor, center);
+    },
+    onWheelZoom(factor, center) {
+      useGame.getState().zoomCamera(factor, center);
+    },
+  };
+}
+
+export function Board() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pointerWorld = useRef<Vec | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !parent || !ctx) return;
+
+    let cssW = 0;
+    let cssH = 0;
+
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = parent.getBoundingClientRect();
+      cssW = rect.width;
+      cssH = rect.height;
+      canvas.width = Math.max(1, Math.round(cssW * dpr));
+      canvas.height = Math.max(1, Math.round(cssH * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const s = useGame.getState();
+      const firstLayout = s.viewport.width === 0;
+      s.setViewport(cssW, cssH);
+      if (firstLayout) s.fitToView();
+    };
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(parent);
+    resize();
+
+    let raf = 0;
+    const render = () => {
+      const s = useGame.getState();
+      const values = safeEvaluate(s.circuit, s.activeInputs);
+
+      let pulse = null;
+      if (s.running && s.wave) {
+        const elapsed = (performance.now() - s.runStartedAt) / SPEED_MS[s.speed];
+        pulse = sampleWave(s.wave, elapsed, TRAVEL);
+        if (pulse.done) s.onAnimationComplete();
+      }
+
+      draw(ctx, {
+        circuit: s.circuit,
+        camera: s.camera,
+        width: cssW,
+        height: cssH,
+        selection: s.selection,
+        pendingSource: s.pendingSource,
+        pointerWorld: pointerWorld.current,
+        values,
+        pulse,
+      });
+      raf = requestAnimationFrame(render);
+    };
+    raf = requestAnimationFrame(render);
+
+    const gestures = new GestureController(makeHandlers(pointerWorld));
+    const detach = gestures.attach(canvas);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      detach();
+    };
+  }, []);
+
+  return <canvas className="board-canvas" ref={canvasRef} />;
+}

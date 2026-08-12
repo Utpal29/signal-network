@@ -1,0 +1,40 @@
+import { useGame } from '../state/store';
+import { gateCountsByType } from '../sim/circuit';
+import { GateType } from '../sim/types';
+
+/** Display order for gate buttons. */
+const GATE_ORDER: GateType[] = ['NOT', 'AND', 'OR', 'NAND'];
+
+export function Palette() {
+  const level = useGame((s) => s.level);
+  const circuit = useGame((s) => s.circuit);
+  const armed = useGame((s) => s.armedGate);
+  const armGate = useGame((s) => s.armGate);
+  const disarm = useGame((s) => s.disarm);
+  if (!level) return null;
+
+  const types = GATE_ORDER.filter((t) => (level.palette[t] ?? 0) > 0);
+  const counts = gateCountsByType(circuit);
+
+  return (
+    <div className="palette">
+      <div className="palette-title">Gates</div>
+      {types.length === 0 && <div className="gate-count">None this level</div>}
+      {types.map((t) => {
+        const remaining = (level.palette[t] ?? 0) - counts[t];
+        const isArmed = armed === t;
+        return (
+          <button
+            key={t}
+            className={`gate-btn ${isArmed ? 'armed' : ''}`}
+            disabled={remaining <= 0 && !isArmed}
+            onClick={() => (isArmed ? disarm() : armGate(t))}
+          >
+            <span>{t}</span>
+            <span className="gate-count">{remaining} left</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

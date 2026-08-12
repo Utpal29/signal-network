@@ -1,0 +1,18 @@
+{
+  "id": "level-01",
+  "title": "First contact",
+  "brief": "Send the signal straight through: the output must match the input.",
+  "inputs": [{ "id": "A", "label": "A" }],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": {},
+  "tests": [
+    { "in": { "A": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1 }, "out": { "OUT": 1 } }
+  ],
+  "parGates": 0,
+  "hint": "Nothing needs to change the signal. Just connect it.",
+  "tutorialText": [
+    "Tap the input port, then tap the output port to lay a wire.",
+    "Press Run to send a pulse and watch the truth table check each case."
+  ]
+}

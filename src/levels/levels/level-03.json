@@ -1,0 +1,18 @@
+{
+  "id": "level-03",
+  "title": "Opposite day",
+  "brief": "The output must be ON when the input is OFF, and OFF when it is ON.",
+  "inputs": [{ "id": "A", "label": "A" }],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "NOT": 1 },
+  "tests": [
+    { "in": { "A": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1 }, "out": { "OUT": 0 } }
+  ],
+  "parGates": 1,
+  "hint": "A NOT gate flips a signal to its opposite.",
+  "tutorialText": [
+    "Tap a gate in the palette to arm it, then tap the board to place it.",
+    "A NOT gate has one input and inverts it."
+  ]
+}

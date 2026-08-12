@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { LEVELS, getLevel, loadLevels } from '../index';
+import { SOLUTIONS } from '../__solutions__';
+import { gateCount, validate, withinPalette } from '../../sim/circuit';
+import { verify } from '../../sim/verify';
+
+const EXPECTED_ORDER = [
+  ['level-01', 'First contact'],
+  ['level-02', 'Split'],
+  ['level-03', 'Opposite day'],
+  ['level-04', 'Both keys'],
+  ['level-05', 'Either works'],
+  ['level-06', 'One-way door'],
+  ['level-07', 'Committee'],
+  ['level-08', 'Exactly one'],
+  ['level-09', 'Rationing'],
+  ['level-10', 'The lock'],
+] as const;
+
+describe('campaign registry', () => {
+  it('loads exactly the 10 v1 levels in order', () => {
+    expect(LEVELS).toHaveLength(10);
+    expect(LEVELS.map((l) => [l.id, l.title])).toEqual(EXPECTED_ORDER.map((e) => [e[0], e[1]]));
+  });
+
+  it('every level id is unique', () => {
+    const ids = LEVELS.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('getLevel finds by id and returns undefined otherwise', () => {
+    expect(getLevel('level-06')?.title).toBe('One-way door');
+    expect(getLevel('nope')).toBeUndefined();
+  });
+
+  it('loadLevels throws with a descriptive message on a malformed level', () => {
+    expect(() => loadLevels([{ id: 'broken' }])).toThrow(/invalid level at index 0/);
+  });
+});
+
+describe('reference solutions (level QA)', () => {
+  it('has a solution for every level and no extras', () => {
+    expect(Object.keys(SOLUTIONS).sort()).toEqual(LEVELS.map((l) => l.id).sort());
+  });
+
+  for (const level of LEVELS) {
+    describe(level.id, () => {
+      const circuit = SOLUTIONS[level.id]();
+
+      it('is a valid circuit', () => {
+        expect(validate(circuit)).toEqual({ ok: true, errors: [] });
+      });
+
+      it('passes every test case', () => {
+        const r = verify(circuit, level);
+        expect(r.pass).toBe(true);
+      });
+
+      it('fits within the level palette', () => {
+        expect(withinPalette(circuit, level.palette)).toEqual({ ok: true, over: [] });
+      });
+
+      it('meets parGates (par is achievable)', () => {
+        expect(gateCount(circuit)).toBeLessThanOrEqual(level.parGates);
+      });
+    });
+  }
+});

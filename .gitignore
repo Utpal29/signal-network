@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vite/
+
+# Test coverage
+coverage/
+
+# Editor / OS
+.DS_Store
+*.local
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# All Markdown files (per project preference)
+*.md
+
+# Session logs (also markdown, kept out of the repo)
+CC-Session-Logs/

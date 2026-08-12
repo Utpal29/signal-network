@@ -1,0 +1,21 @@
+{
+  "id": "level-02",
+  "title": "Split",
+  "brief": "One input must light both outputs at once.",
+  "inputs": [{ "id": "A", "label": "A" }],
+  "outputs": [
+    { "id": "X", "label": "X" },
+    { "id": "Y", "label": "Y" }
+  ],
+  "palette": {},
+  "tests": [
+    { "in": { "A": 0 }, "out": { "X": 0, "Y": 0 } },
+    { "in": { "A": 1 }, "out": { "X": 1, "Y": 1 } }
+  ],
+  "parGates": 0,
+  "hint": "One output port can feed more than one wire.",
+  "tutorialText": [
+    "A single source can branch to many destinations.",
+    "Wire the input to each output in turn."
+  ]
+}

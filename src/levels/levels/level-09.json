@@ -1,0 +1,19 @@
+{
+  "id": "level-09",
+  "title": "Rationing",
+  "brief": "Match the table using only NAND gates — and you only get two.",
+  "inputs": [
+    { "id": "A", "label": "A" },
+    { "id": "B", "label": "B" }
+  ],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "NAND": 2 },
+  "tests": [
+    { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1, "B": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1, "B": 1 }, "out": { "OUT": 1 } }
+  ],
+  "parGates": 2,
+  "hint": "A NAND fed its own output flips it back. What does NAND-then-invert give you?"
+}

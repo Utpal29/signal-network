@@ -9,6 +9,12 @@ import { evaluate, EvalResult } from '../sim/evaluate';
 import { Circuit } from '../sim/types';
 import { GestureController, GestureHandlers } from '../render/input';
 
+/** Duration of the power-up light sweep that plays when a run starts. */
+const POWER_UP_MS = 700;
+const REDUCED_MOTION =
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Evaluate for colouring; tolerate an invalid (mid-edit) circuit. */
 function safeEvaluate(circuit: Circuit, inputs: Record<string, boolean>): EvalResult | null {
   try {
@@ -116,10 +122,13 @@ export function Board() {
       const values = safeEvaluate(s.circuit, s.activeInputs);
 
       let pulse = null;
+      let powerUp: number | null = null;
       if (s.running && s.wave) {
-        const elapsed = (performance.now() - s.runStartedAt) / SPEED_MS[s.speed];
-        pulse = sampleWave(s.wave, elapsed, TRAVEL);
+        const sinceRun = performance.now() - s.runStartedAt;
+        pulse = sampleWave(s.wave, sinceRun / SPEED_MS[s.speed], TRAVEL);
         if (pulse.done) s.onAnimationComplete();
+        // Brief light sweep across the board the instant a run kicks off.
+        if (!REDUCED_MOTION && sinceRun < POWER_UP_MS) powerUp = sinceRun / POWER_UP_MS;
       }
 
       draw(ctx, {
@@ -132,6 +141,7 @@ export function Board() {
         pointerWorld: pointerWorld.current,
         values,
         pulse,
+        powerUp,
       });
       raf = requestAnimationFrame(render);
     };

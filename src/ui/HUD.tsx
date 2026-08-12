@@ -2,6 +2,12 @@ import { useEffect } from 'react';
 import { useGame } from '../state/store';
 import { isGate } from '../sim/circuit';
 
+/** "level-06" -> "Level 6" for the HUD eyebrow. */
+function levelEyebrow(id: string): string {
+  const n = parseInt(id.replace(/\D/g, ''), 10);
+  return Number.isNaN(n) ? id : `Level ${n}`;
+}
+
 export function HUD() {
   const level = useGame((s) => s.level);
   const selection = useGame((s) => s.selection);
@@ -34,6 +40,7 @@ export function HUD() {
             ‹ Levels
           </button>
           <div className="level-card">
+            <div className="lv">{levelEyebrow(level.id)}</div>
             <h1>{level.title}</h1>
             <p>{level.brief}</p>
             {hintVisible && <p className="hint-text">💡 {level.hint}</p>}

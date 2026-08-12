@@ -1,13 +1,30 @@
+/*
+ * Retro-hardware theme (Phase 3 chosen direction).
+ * A PCB: dark green solder-mask, amber traces, gold pads, silkscreen-white
+ * uppercase terminal type. Selection/focus uses a cool cyan so it never gets
+ * confused with an energized (amber) signal.
+ */
 :root {
-  --bg: #0f1420;
-  --panel: #161d2e;
-  --panel-2: #1e2740;
-  --stroke: #2a3550;
-  --text: #dce6ff;
-  --muted: #8595b8;
-  --accent: #7fd7ff;
-  --amber: #e8b84b;
-  --danger: #ff6b7a;
+  --bg: #08160f;
+  --panel: #0c2418;
+  --panel-2: #0f3324;
+  --stroke: #1c4a35;
+  --stroke-strong: #2a6a49;
+  --text: #d6ecd8;
+  --muted: #6fa588;
+  --accent: #ffb300; /* amber — the "live" color */
+  --accent-ink: #ffcf5c;
+  --accent-fill: rgba(255, 179, 0, 0.16);
+  --amber: #ffb300;
+  --gold: #d9a441;
+  --danger: #ff8a5c;
+  --good: #7dffb0;
+  --sel: #8fe6ff; /* cool cyan for selection/focus only */
+
+  --radius: 4px;
+  --radius-lg: 6px;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --label-tracking: 0.08em;
 }
 
 * {
@@ -24,7 +41,7 @@ body,
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--mono);
   overscroll-behavior: none;
   touch-action: none;
 }
@@ -34,6 +51,20 @@ body,
   display: flex;
   height: 100%;
   width: 100%;
+}
+
+/* Uppercase silkscreen labels everywhere structural. */
+.palette-title,
+.gate-btn .g,
+.level-card .lv,
+.btn,
+.truth-head,
+.tile-title,
+.tile-num,
+.menu-head h1,
+.victory h2 {
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
 }
 
 /* ---- Board ---- */
@@ -62,20 +93,19 @@ body,
   z-index: 2;
 }
 .palette-title {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 10.5px;
   color: var(--muted);
 }
 .gate-btn {
   appearance: none;
-  border: 1px solid var(--stroke);
+  border: 1px solid var(--stroke-strong);
   background: var(--panel-2);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 12px 6px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
+  font-family: var(--mono);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -89,12 +119,13 @@ body,
 }
 .gate-btn.armed {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(127, 215, 255, 0.35);
+  box-shadow: 0 0 0 2px var(--accent-fill), 0 0 12px rgba(255, 179, 0, 0.25);
 }
 .gate-count {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 /* ---- HUD ---- */
@@ -114,23 +145,39 @@ body,
 .hud-top > * {
   pointer-events: auto;
 }
+.hud-left {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
 .level-card {
-  background: rgba(22, 29, 46, 0.86);
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
+  background: rgba(12, 36, 24, 0.86);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-lg);
   padding: 8px 12px;
   max-width: min(60%, 460px);
   backdrop-filter: blur(6px);
 }
+.level-card .lv {
+  font-size: 10px;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
 .level-card h1 {
   margin: 0;
   font-size: 15px;
+  font-weight: 700;
 }
 .level-card p {
   margin: 2px 0 0;
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.35;
+  line-height: 1.4;
+}
+.hint-text {
+  margin-top: 6px !important;
+  color: var(--accent-ink) !important;
+  font-size: 12px;
 }
 .hud-actions {
   display: flex;
@@ -138,73 +185,21 @@ body,
 }
 .btn {
   appearance: none;
-  border: 1px solid var(--stroke);
+  border: 1px solid var(--stroke-strong);
   background: var(--panel-2);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 8px 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  font-family: var(--mono);
   cursor: pointer;
   min-height: 40px;
 }
-.btn.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-.toast {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(30, 39, 64, 0.95);
-  border: 1px solid var(--stroke);
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  z-index: 4;
-  white-space: nowrap;
-}
-.hint {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  font-size: 11px;
-  color: var(--muted);
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* ---- Rotate screen (portrait v1) ---- */
-.rotate {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  background: var(--bg);
-  text-align: center;
-  padding: 24px;
-  z-index: 10;
-}
-.rotate svg {
-  width: 56px;
-  height: 56px;
-  color: var(--accent);
-}
-.rotate p {
-  color: var(--muted);
-  max-width: 260px;
-}
-
-/* ---- Buttons: variants ---- */
 .btn.primary {
   border-color: var(--accent);
-  background: rgba(127, 215, 255, 0.14);
-  color: var(--accent);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
 }
 .btn.ghost {
   background: transparent;
@@ -212,17 +207,9 @@ body,
 .btn.toggle {
   min-width: 58px;
 }
-
-/* ---- HUD extras ---- */
-.hud-left {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-.hint-text {
-  margin-top: 6px !important;
-  color: var(--accent) !important;
-  font-size: 12px;
+.btn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 /* ---- Controls bar ---- */
@@ -241,6 +228,31 @@ body,
   font-size: 15px;
 }
 
+.toast {
+  position: absolute;
+  bottom: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 51, 36, 0.96);
+  border: 1px solid var(--stroke-strong);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  z-index: 4;
+  white-space: nowrap;
+}
+.hint {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  z-index: 3;
+  pointer-events: none;
+  letter-spacing: 0.03em;
+}
+
 /* ---- Truth-table panel ---- */
 .truth {
   flex: 0 0 auto;
@@ -251,9 +263,6 @@ body,
   flex-direction: column;
   z-index: 2;
   overflow: hidden;
-}
-.truth.collapsed {
-  width: 240px;
 }
 .truth-head {
   appearance: none;
@@ -266,14 +275,15 @@ body,
   align-items: center;
   padding: 12px 14px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  font-family: var(--mono);
   cursor: pointer;
 }
 .truth-head .ok {
-  color: #5fd48a;
+  color: var(--good);
 }
 .truth-head .bad {
-  color: var(--amber);
+  color: var(--accent);
 }
 .truth-body {
   padding: 10px 12px;
@@ -281,7 +291,7 @@ body,
 }
 .truth-note {
   font-size: 11px;
-  color: var(--amber);
+  color: var(--accent);
   margin-bottom: 8px;
   line-height: 1.35;
 }
@@ -293,7 +303,7 @@ body,
 .truth th {
   font-size: 11px;
   color: var(--muted);
-  font-weight: 600;
+  font-weight: 700;
   padding: 4px 6px;
   text-align: center;
 }
@@ -315,7 +325,7 @@ body,
   font-weight: 700;
 }
 .truth tbody tr.pass .mark {
-  color: #5fd48a;
+  color: var(--good);
 }
 .truth tbody tr.fail .mark {
   color: var(--danger);
@@ -324,11 +334,11 @@ body,
   color: var(--danger);
 }
 .truth tbody tr.active {
-  background: rgba(127, 215, 255, 0.12);
-  outline: 1px solid rgba(127, 215, 255, 0.4);
+  background: rgba(255, 179, 0, 0.12);
+  outline: 1px solid rgba(255, 179, 0, 0.4);
 }
 .truth tbody tr:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.03);
 }
 .truth-hint {
   margin-top: 10px;
@@ -338,11 +348,12 @@ body,
 
 /* ---- Stars ---- */
 .stars .star {
-  color: var(--stroke);
+  color: var(--stroke-strong);
   letter-spacing: 1px;
 }
 .stars .star.on {
   color: var(--amber);
+  text-shadow: 0 0 8px rgba(255, 179, 0, 0.5);
 }
 
 /* ---- Level select ---- */
@@ -353,8 +364,8 @@ body,
 }
 .menu-head h1 {
   margin: 0;
-  font-size: 28px;
-  letter-spacing: -0.01em;
+  font-size: 26px;
+  font-weight: 700;
 }
 .menu-head p {
   margin: 6px 0 24px;
@@ -369,24 +380,26 @@ body,
 .level-tile {
   appearance: none;
   text-align: left;
-  border: 1px solid var(--stroke);
+  border: 1px solid var(--stroke-strong);
   background: var(--panel);
   color: var(--text);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 14px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 104px;
-  transition: border-color 0.12s, transform 0.12s;
+  font-family: var(--mono);
+  transition: border-color 0.12s, transform 0.12s, box-shadow 0.12s;
 }
 .level-tile:hover:not(:disabled) {
   border-color: var(--accent);
   transform: translateY(-2px);
+  box-shadow: 0 0 14px rgba(255, 179, 0, 0.15);
 }
 .level-tile.locked {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 .tile-top {
@@ -400,20 +413,21 @@ body,
   font-weight: 700;
 }
 .tile-title {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 .tile-par {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: auto;
+  letter-spacing: 0.03em;
 }
 
 /* ---- Overlays (victory) ---- */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8, 11, 18, 0.72);
+  background: rgba(4, 11, 7, 0.74);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -422,29 +436,74 @@ body,
 }
 .victory {
   background: var(--panel);
-  border: 1px solid var(--stroke);
-  border-radius: 18px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-lg);
   padding: 28px 32px;
   text-align: center;
   min-width: 300px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 179, 0, 0.08);
 }
 .victory h2 {
   margin: 0 0 12px;
-  font-size: 20px;
+  font-size: 18px;
+  font-weight: 700;
 }
 .victory .v-sub {
   margin: 12px 0 2px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  font-size: 13px;
 }
 .victory .v-count {
   margin: 0 0 18px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 .v-actions {
   display: flex;
   gap: 8px;
   justify-content: center;
   flex-wrap: wrap;
+}
+
+/* ---- Rotate screen (portrait v1) ---- */
+.rotate {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--bg);
+  text-align: center;
+  padding: 24px;
+  z-index: 10;
+}
+.rotate svg {
+  width: 56px;
+  height: 56px;
+  color: var(--accent);
+}
+.rotate strong {
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.rotate p {
+  color: var(--muted);
+  max-width: 260px;
+}
+
+/* ---- Focus visibility (cool cyan, never amber) ---- */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--sel);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-tile {
+    transition: none;
+  }
 }

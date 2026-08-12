@@ -1,13 +1,13 @@
 {
   "id": "level-10",
   "title": "The lock",
-  "brief": "The lock opens for exactly one code: A on, B off, C on. Every other combination stays shut.",
+  "brief": "The core unlocks only for one exact code — key 1 on, key 2 off, key 3 on — and stays sealed for every other.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" },
-    { "id": "C", "label": "C" }
+    { "id": "A", "label": "Key 1" },
+    { "id": "B", "label": "Key 2" },
+    { "id": "C", "label": "Key 3" }
   ],
-  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "outputs": [{ "id": "OUT", "label": "Unlock" }],
   "palette": { "NOT": 3, "AND": 3, "OR": 2, "NAND": 2 },
   "tests": [
     { "in": { "A": 0, "B": 0, "C": 0 }, "out": { "OUT": 0 } },
@@ -20,5 +20,5 @@
     { "in": { "A": 1, "B": 1, "C": 1 }, "out": { "OUT": 0 } }
   ],
   "parGates": 3,
-  "hint": "The lock opens only when each input already matches the code. Flip the one that must be off, then require all three."
+  "hint": "The core opens only when each key already matches the code. Flip the one that must be off, then require all three."
 }

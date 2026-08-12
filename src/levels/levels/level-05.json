@@ -1,12 +1,12 @@
 {
   "id": "level-05",
-  "title": "Either works",
-  "brief": "The output turns on when at least one input is on.",
+  "title": "Fire alarm",
+  "brief": "The alarm sounds when either sensor trips.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" }
+    { "id": "A", "label": "Smoke" },
+    { "id": "B", "label": "Heat" }
   ],
-  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "outputs": [{ "id": "OUT", "label": "Alarm" }],
   "palette": { "OR": 1 },
   "tests": [
     { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },
@@ -16,5 +16,5 @@
   ],
   "parGates": 1,
   "hint": "An OR gate is on when any of its inputs are on.",
-  "tutorialText": ["An OR gate turns on if either input is on."]
+  "tutorialText": ["An OR gate turns on if either sensor is on."]
 }

@@ -1,12 +1,12 @@
 {
   "id": "level-09",
   "title": "Rationing",
-  "brief": "Match the table using only NAND gates — and you only get two.",
+  "brief": "Bring the supply online using only the NAND units left in stores — and you only get two.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" }
+    { "id": "A", "label": "Cell A" },
+    { "id": "B", "label": "Cell B" }
   ],
-  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "outputs": [{ "id": "OUT", "label": "Supply" }],
   "palette": { "NAND": 2 },
   "tests": [
     { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },

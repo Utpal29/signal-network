@@ -1,13 +1,13 @@
 {
   "id": "level-07",
-  "title": "Committee",
-  "brief": "The measure passes when C is on and at least one of A or B agrees.",
+  "title": "Reactor start",
+  "brief": "The reactor fires when coolant is flowing and at least one pump is running.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" },
-    { "id": "C", "label": "C" }
+    { "id": "A", "label": "Pump 1" },
+    { "id": "B", "label": "Pump 2" },
+    { "id": "C", "label": "Coolant" }
   ],
-  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "outputs": [{ "id": "OUT", "label": "Reactor" }],
   "palette": { "NOT": 1, "AND": 2, "OR": 2 },
   "tests": [
     { "in": { "A": 0, "B": 0, "C": 0 }, "out": { "OUT": 0 } },
@@ -20,5 +20,5 @@
     { "in": { "A": 1, "B": 1, "C": 1 }, "out": { "OUT": 1 } }
   ],
   "parGates": 2,
-  "hint": "Combine A and B first, then gate the result with C."
+  "hint": "Combine the two pumps first, then gate the result with coolant."
 }

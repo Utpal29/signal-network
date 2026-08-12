@@ -11,7 +11,7 @@ export function LevelSelect() {
     <div className="menu">
       <header className="menu-head">
         <h1>Signal Network</h1>
-        <p>Route signals through logic gates. Solve every test to clear a level.</p>
+        <p>Wire the ship’s systems from logic gates. Clear every test to bring each one online.</p>
       </header>
       <div className="level-grid">
         {LEVELS.map((level, i) => {

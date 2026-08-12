@@ -1,12 +1,12 @@
 {
   "id": "level-04",
-  "title": "Both keys",
-  "brief": "The output turns on only when both inputs are on.",
+  "title": "Airlock",
+  "brief": "The airlock opens only when both seals are engaged.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" }
+    { "id": "A", "label": "Seal 1" },
+    { "id": "B", "label": "Seal 2" }
   ],
-  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "outputs": [{ "id": "OUT", "label": "Airlock" }],
   "palette": { "AND": 1 },
   "tests": [
     { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },
@@ -16,5 +16,5 @@
   ],
   "parGates": 1,
   "hint": "An AND gate is on only when all of its inputs are on.",
-  "tutorialText": ["An AND gate has two inputs. Feed both signals into it."]
+  "tutorialText": ["An AND gate has two inputs. Feed both seals into it."]
 }

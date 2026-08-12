@@ -1,11 +1,11 @@
 {
   "id": "level-02",
-  "title": "Split",
-  "brief": "One input must light both outputs at once.",
-  "inputs": [{ "id": "A", "label": "A" }],
+  "title": "Power split",
+  "brief": "One feed must energise both backup lines at once.",
+  "inputs": [{ "id": "A", "label": "Feed" }],
   "outputs": [
-    { "id": "X", "label": "X" },
-    { "id": "Y", "label": "Y" }
+    { "id": "X", "label": "Line A" },
+    { "id": "Y", "label": "Line B" }
   ],
   "palette": {},
   "tests": [
@@ -16,6 +16,6 @@
   "hint": "One output port can feed more than one wire.",
   "tutorialText": [
     "A single source can branch to many destinations.",
-    "Wire the input to each output in turn."
+    "Wire the feed to each line in turn."
   ]
 }

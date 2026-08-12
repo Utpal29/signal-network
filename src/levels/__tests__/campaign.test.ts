@@ -5,14 +5,14 @@ import { gateCount, validate, withinPalette } from '../../sim/circuit';
 import { verify } from '../../sim/verify';
 
 const EXPECTED_ORDER = [
-  ['level-01', 'First contact'],
-  ['level-02', 'Split'],
-  ['level-03', 'Opposite day'],
-  ['level-04', 'Both keys'],
-  ['level-05', 'Either works'],
+  ['level-01', 'Comms relay'],
+  ['level-02', 'Power split'],
+  ['level-03', 'Backup light'],
+  ['level-04', 'Airlock'],
+  ['level-05', 'Fire alarm'],
   ['level-06', 'One-way door'],
-  ['level-07', 'Committee'],
-  ['level-08', 'Exactly one'],
+  ['level-07', 'Reactor start'],
+  ['level-08', 'Single dock'],
   ['level-09', 'Rationing'],
   ['level-10', 'The lock'],
 ] as const;

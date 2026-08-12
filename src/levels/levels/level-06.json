@@ -1,10 +1,10 @@
 {
   "id": "level-06",
   "title": "One-way door",
-  "brief": "The door must open only when A is ON and B is OFF.",
+  "brief": "The bay door opens only when power is on and the override is off.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" }
+    { "id": "A", "label": "Power" },
+    { "id": "B", "label": "Override" }
   ],
   "outputs": [{ "id": "door", "label": "Door" }],
   "palette": { "NOT": 2, "AND": 2, "OR": 0 },

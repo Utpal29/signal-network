@@ -1,12 +1,12 @@
 {
   "id": "level-08",
-  "title": "Exactly one",
-  "brief": "The output turns on when exactly one input is on — not both, not neither.",
+  "title": "Single dock",
+  "brief": "Approach is safe only when exactly one port is engaged — never both, never neither.",
   "inputs": [
-    { "id": "A", "label": "A" },
-    { "id": "B", "label": "B" }
+    { "id": "A", "label": "Port 1" },
+    { "id": "B", "label": "Port 2" }
   ],
-  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "outputs": [{ "id": "OUT", "label": "Dock" }],
   "palette": { "NOT": 2, "AND": 2, "OR": 2 },
   "tests": [
     { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },

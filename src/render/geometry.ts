@@ -16,8 +16,8 @@ export const GRID = 40;
 
 export const GATE_W = 88;
 export const GATE_H = 56;
-export const TERM_W = 60;
-export const TERM_H = 40;
+export const TERM_W = 84;
+export const TERM_H = 44;
 
 /** Drawn radius of a port. Touch targets are enlarged separately in picking. */
 export const PORT_R = 7;

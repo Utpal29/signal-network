@@ -297,8 +297,23 @@ function roundRectPath(
 }
 
 function nodeLabel(node: CircuitNode): string {
-  if (node.kind === 'input' || node.kind === 'output') return (node.terminal ?? '').toUpperCase();
+  // Terminals show their friendly label (e.g. "Main"), falling back to the id;
+  // uppercased for the silkscreen look. Gates show their type.
+  if (node.kind === 'input' || node.kind === 'output') {
+    return (node.label ?? node.terminal ?? '').toUpperCase();
+  }
   return node.kind;
+}
+
+/** Largest font size (px, ≤ base) at which `text` fits within `maxWidth`. */
+function fitFontSize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, base: number): number {
+  let size = base;
+  while (size > 8) {
+    ctx.font = `700 ${size}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size -= 1;
+  }
+  return size;
 }
 
 function drivenPorts(circuit: Circuit): Set<string> {
@@ -649,18 +664,21 @@ function drawTerminal(ctx: CanvasRenderingContext2D, view: ViewState, node: Circ
   ctx.fill();
   ctx.restore();
 
-  // label + (for inputs) the 1/0 value
+  // label (fit to the box so long ship-system names don't overflow) + 1/0 value
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = live ? COLORS.text : COLORS.textDim;
-  const size = Math.max(11, Math.round(13 * Math.min(scale, 1.3)));
+  const label = nodeLabel(node);
+  const base = Math.round(13 * Math.min(scale, 1.3));
+  const size = fitFontSize(ctx, label, w - 14, base);
   ctx.font = `700 ${size}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
-  ctx.fillText(nodeLabel(node), (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 1);
+  const labelY = isInput ? (tl.y + br.y) / 2 - 4 : (tl.y + br.y) / 2 + 1;
+  ctx.fillText(label, (tl.x + br.x) / 2, labelY);
   if (isInput && scale > 0.5) {
     ctx.fillStyle = live ? COLORS.on : COLORS.textDim;
     ctx.font = `${Math.round(10 * Math.min(scale, 1.3))}px ui-monospace, Menlo, monospace`;
-    ctx.fillText(on ? '1' : '0', (tl.x + br.x) / 2, br.y - 8);
+    ctx.fillText(on ? '1' : '0', (tl.x + br.x) / 2, br.y - 9);
   }
   ctx.restore();
 }

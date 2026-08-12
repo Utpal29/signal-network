@@ -159,12 +159,14 @@ export function disconnect(circuit: Circuit, wireId: string): Circuit {
 /** Create a fresh circuit populated with a level's input/output terminals. */
 export function createLevelCircuit(level: LevelSpec): Circuit {
   let circuit = emptyCircuit();
-  for (const input of level.inputs) {
-    circuit = addTerminal(circuit, 'input', input.id).circuit;
-  }
-  for (const output of level.outputs) {
-    circuit = addTerminal(circuit, 'output', output.id).circuit;
-  }
+  const withLabel = (kind: 'input' | 'output', terminal: string, label: string) => {
+    const r = addTerminal(circuit, kind, terminal);
+    // Attach the display label to the freshly-created node (rendering only).
+    r.circuit.nodes[r.id] = { ...r.circuit.nodes[r.id], label };
+    circuit = r.circuit;
+  };
+  for (const input of level.inputs) withLabel('input', input.id, input.label);
+  for (const output of level.outputs) withLabel('output', output.id, output.label);
   return circuit;
 }
 

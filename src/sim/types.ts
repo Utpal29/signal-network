@@ -37,6 +37,12 @@ export interface CircuitNode {
    * (e.g. "A" or "door"). Undefined for gates.
    */
   terminal?: string;
+  /**
+   * Human-facing display name for a terminal (from the level's `label`, e.g.
+   * "Main" or "Airlock"). Rendering only; the sim never reads this. Undefined
+   * for gates and for terminals created without a level (e.g. in tests).
+   */
+  label?: string;
   /** Board position. Rendering/persistence only; the sim never reads this. */
   pos?: { x: number; y: number };
 }

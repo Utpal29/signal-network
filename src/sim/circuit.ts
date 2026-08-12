@@ -228,7 +228,8 @@ export function validate(circuit: Circuit): ValidationResult {
     for (let p = 0; p < ports; p += 1) {
       if (!driven.has(`${node.id}:${p}`)) {
         if (node.kind === 'output') {
-          errors.push({ type: 'floating-output', message: `output "${node.terminal}" is not connected`, nodeId: node.id, port: p });
+          const name = node.label ?? node.terminal;
+          errors.push({ type: 'floating-output', message: `${name} is not connected`, nodeId: node.id, port: p });
         } else {
           errors.push({ type: 'floating-gate-input', message: `${node.kind} gate has an unconnected input`, nodeId: node.id, port: p });
         }

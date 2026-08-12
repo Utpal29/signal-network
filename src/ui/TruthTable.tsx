@@ -22,6 +22,12 @@ export function TruthTable() {
   const passCount = result.rows.filter((r) => r.pass).length;
   const rowIsActive = (inputs: Record<string, boolean>) =>
     inputIds.every((id) => !!activeInputs[id] === !!inputs[id]);
+  // Header shows the friendly label (matching the board), keyed by id for data.
+  const header = (t: { id: string; label: string }) => (
+    <th key={t.id} title={t.id}>
+      {t.label.toUpperCase()}
+    </th>
+  );
 
   return (
     <aside className={`truth ${open ? '' : 'collapsed'}`}>
@@ -36,16 +42,13 @@ export function TruthTable() {
           {!result.valid && result.validationErrors[0] && (
             <div className="truth-note">{result.validationErrors[0].message}</div>
           )}
+          <div className="truth-scroll">
           <table>
             <thead>
               <tr>
-                {inputIds.map((id) => (
-                  <th key={id}>{id}</th>
-                ))}
+                {level.inputs.map(header)}
                 <th className="sep">→</th>
-                {outputIds.map((id) => (
-                  <th key={id}>{id}</th>
-                ))}
+                {level.outputs.map(header)}
                 <th />
               </tr>
             </thead>
@@ -73,6 +76,7 @@ export function TruthTable() {
               ))}
             </tbody>
           </table>
+          </div>
           <div className="truth-hint">Tap a row to load it onto the board</div>
         </div>
       )}

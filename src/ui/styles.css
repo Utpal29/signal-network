@@ -300,12 +300,18 @@ body,
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
+.truth-scroll {
+  overflow-x: auto;
+}
 .truth th {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--muted);
   font-weight: 700;
-  padding: 4px 6px;
+  padding: 4px 5px;
   text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 .truth td {
   font-size: 13px;

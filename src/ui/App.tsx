@@ -7,6 +7,7 @@ import { Controls } from './Controls';
 import { TruthTable } from './TruthTable';
 import { Victory } from './Victory';
 import { LevelSelect } from './LevelSelect';
+import { Onboarding } from './Onboarding';
 
 /** True when the viewport is taller than it is wide (portrait). */
 function usePortrait(): boolean {
@@ -53,6 +54,7 @@ export function App() {
       </div>
       <TruthTable />
       <Victory />
+      <Onboarding />
     </div>
   );
 }

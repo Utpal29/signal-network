@@ -808,12 +808,29 @@ function drawPowerUp(ctx: CanvasRenderingContext2D, view: ViewState): void {
 
 // ---- CRT sheen + scanlines ------------------------------------------------
 
+let scanlinePattern: CanvasPattern | null = null;
+/** Cache a 1-line-per-3px scanline tile so we fill once instead of looping. */
+function getScanlines(ctx: CanvasRenderingContext2D): CanvasPattern | null {
+  if (scanlinePattern) return scanlinePattern;
+  const tile = document.createElement('canvas');
+  tile.width = 1;
+  tile.height = 3;
+  const t = tile.getContext('2d');
+  if (!t) return null;
+  t.fillStyle = 'rgba(0, 0, 0, 0.045)';
+  t.fillRect(0, 0, 1, 1);
+  scanlinePattern = ctx.createPattern(tile, 'repeat');
+  return scanlinePattern;
+}
+
 function drawScanlines(ctx: CanvasRenderingContext2D, view: ViewState): void {
   const { width, height } = view;
   ctx.save();
-  // faint horizontal scanlines
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.045)';
-  for (let y = 0; y < height; y += 3) ctx.fillRect(0, y, width, 1);
+  const lines = getScanlines(ctx);
+  if (lines) {
+    ctx.fillStyle = lines;
+    ctx.fillRect(0, 0, width, height);
+  }
   // soft glass reflection near the top
   const sheen = ctx.createLinearGradient(0, 0, 0, height * 0.5);
   sheen.addColorStop(0, 'rgba(180, 230, 200, 0.05)');

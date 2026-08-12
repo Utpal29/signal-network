@@ -1,0 +1,19 @@
+{
+  "name": "Signal Network",
+  "short_name": "Signal Net",
+  "description": "A puzzle game about routing signals through logic gates.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#08160f",
+  "theme_color": "#08160f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -9,3 +9,13 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <App />
   </React.StrictMode>,
 );
+
+// Register the service worker for offline / add-to-home-screen (prod only, so
+// the dev server's HMR isn't shadowed by a cache).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // installability is a progressive enhancement — ignore failures
+    });
+  });
+}

@@ -30,6 +30,7 @@ import {
   ScoreRecord,
   starsFor,
 } from './progress';
+import { sound } from '../audio/sound';
 
 export type Selection = { kind: 'node'; id: string } | { kind: 'wire'; id: string };
 export type Screen = 'menu' | 'play';
@@ -66,6 +67,24 @@ function saveSpeed(speed: Speed): void {
   }
 }
 
+const ONBOARDING_KEY = 'signal-network:onboarding:v1';
+
+function loadOnboarding(): Record<string, boolean> {
+  try {
+    const raw = globalThis.localStorage?.getItem(ONBOARDING_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
+}
+function saveOnboarding(seen: Record<string, boolean>): void {
+  try {
+    globalThis.localStorage?.setItem(ONBOARDING_KEY, JSON.stringify(seen));
+  } catch {
+    // best-effort
+  }
+}
+
 const bitToBool = (b: Bit): boolean => b === 1;
 
 export interface GameState {
@@ -92,11 +111,16 @@ export interface GameState {
   /** Whether the current run's circuit passes every test (drives win on finish). */
   runPassed: boolean;
   progress: Record<string, ScoreRecord>;
+  muted: boolean;
+  /** Level ids whose onboarding overlay has been dismissed (persisted). */
+  onboardingSeen: Record<string, boolean>;
 
   // ---- navigation / level lifecycle ----
   goToMenu: () => void;
   openLevel: (level: LevelSpec) => void;
   gatesRemaining: (type: GateType) => number;
+  toggleMute: () => void;
+  markOnboardingSeen: (levelId: string) => void;
 
   // ---- palette / placement ----
   armGate: (type: GateType) => void;
@@ -183,8 +207,23 @@ export const useGame = create<GameState>((set, get) => ({
   victory: null,
   runPassed: false,
   progress: progressStore.all(),
+  muted: sound.isMuted(),
+  onboardingSeen: loadOnboarding(),
 
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
+
+  toggleMute: () => {
+    const next = !get().muted;
+    sound.setMuted(next);
+    set({ muted: next });
+  },
+
+  markOnboardingSeen: (levelId) =>
+    set((s) => {
+      const onboardingSeen = { ...s.onboardingSeen, [levelId]: true };
+      saveOnboarding(onboardingSeen);
+      return { onboardingSeen };
+    }),
 
   openLevel: (level) =>
     set({
@@ -231,6 +270,7 @@ export const useGame = create<GameState>((set, get) => ({
     }
     const { circuit: next, id } = addGate(circuit, armedGate, snapPoint(world));
     const stillArmed = (get().level.palette[armedGate] ?? 0) - gateCountsByType(next)[armedGate] > 0;
+    sound.place();
     set({
       circuit: next,
       selection: { kind: 'node', id },
@@ -248,13 +288,16 @@ export const useGame = create<GameState>((set, get) => ({
     const result = connect(circuit, { node: pendingSource, port: 0 }, { node: destNode, port: destPort });
     if (!result.ok) {
       const reason = result.error === 'dest-occupied' ? 'That input is already wired' : 'Can’t connect there';
+      sound.error();
       set({ pendingSource: null, message: reason });
       return;
     }
     if (hasCycle(result.circuit)) {
+      sound.error();
       set({ pendingSource: null, message: 'That would create a loop' });
       return;
     }
+    sound.connect();
     set({ circuit: result.circuit, pendingSource: null, message: null, running: false });
   },
 
@@ -290,6 +333,8 @@ export const useGame = create<GameState>((set, get) => ({
     const { circuit, level, activeInputs } = get();
     const result = verify(circuit, level);
     const wave = propagate(circuit, activeInputs, { travelTime: TRAVEL });
+    sound.unlock(); // called from the Run tap — warms the audio context
+    sound.tick();
     set({
       wave,
       running: true,
@@ -313,7 +358,12 @@ export const useGame = create<GameState>((set, get) => ({
     if (!get().wave) return;
     const { runPassed, level, circuit, hintUsed, victory } = get();
     set({ running: false });
-    if (!runPassed || victory) return;
+    if (!runPassed) {
+      if (!victory) sound.fail();
+      return;
+    }
+    if (victory) return;
+    sound.levelComplete();
     const gc = gateCount(circuit);
     const stars = starsFor(gc, level.parGates);
     const record: ScoreRecord = {

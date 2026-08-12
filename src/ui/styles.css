@@ -502,8 +502,83 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* ---- icon button (mute) ---- */
+.btn.icon {
+  padding: 8px 10px;
+  min-width: 40px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ---- Onboarding ---- */
+.onboard {
+  background: var(--panel);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  max-width: 380px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 179, 0, 0.08);
+  animation: pop 0.22s ease-out;
+}
+.onboard-tag {
+  font-size: 11px;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.onboard-steps {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.onboard-steps li {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.onboard-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.onboard .btn.primary {
+  width: 100%;
+}
+
+/* ---- transitions ---- */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.victory {
+  animation: pop 0.24s ease-out;
+}
+.menu {
+  animation: fade 0.2s ease-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .level-tile {
+  .level-tile,
+  .victory,
+  .onboard,
+  .menu {
     transition: none;
+    animation: none;
   }
 }

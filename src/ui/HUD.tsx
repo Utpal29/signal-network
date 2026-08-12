@@ -19,6 +19,8 @@ export function HUD() {
   const setMessage = useGame((s) => s.setMessage);
   const useHint = useGame((s) => s.useHint);
   const goToMenu = useGame((s) => s.goToMenu);
+  const muted = useGame((s) => s.muted);
+  const toggleMute = useGame((s) => s.toggleMute);
 
   useEffect(() => {
     if (!message) return;
@@ -59,6 +61,14 @@ export function HUD() {
           )}
           <button className="btn" onClick={fitToView}>
             Fit
+          </button>
+          <button
+            className="btn ghost icon"
+            onClick={toggleMute}
+            aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+            title={muted ? 'Sound off' : 'Sound on'}
+          >
+            {muted ? '🔇' : '🔊'}
           </button>
         </div>
       </div>

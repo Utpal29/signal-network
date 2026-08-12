@@ -99,7 +99,9 @@ export function Board() {
     let cssH = 0;
 
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      // Cap DPR at 2: beyond that the extra pixels cost fill rate without a
+      // visible gain, which matters on the 60fps-on-a-mid-range-phone target.
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
       const rect = parent.getBoundingClientRect();
       cssW = rect.width;
       cssH = rect.height;

@@ -6,11 +6,23 @@ import { Stars } from './Stars';
 export function LevelSelect() {
   const openLevel = useGame((s) => s.openLevel);
   const progress = useGame((s) => s.progress);
+  const goToTitle = useGame((s) => s.goToTitle);
+  const goToManual = useGame((s) => s.goToManual);
+  const cleared = LEVELS.filter((l) => progress[l.id]).length;
 
   return (
     <div className="menu">
+      <div className="menu-nav">
+        <button className="btn ghost" onClick={goToTitle}>
+          ‹ Title
+        </button>
+        <span className="menu-nav-count">{cleared} / {LEVELS.length} online</span>
+        <button className="btn" onClick={goToManual}>
+          Field manual
+        </button>
+      </div>
       <header className="menu-head">
-        <h1>Signal Network</h1>
+        <h1>Systems map</h1>
         <p>Wire the ship’s systems from logic gates. Clear every test to bring each one online.</p>
       </header>
       <div className="level-grid">

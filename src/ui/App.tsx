@@ -8,6 +8,8 @@ import { TruthTable } from './TruthTable';
 import { Victory } from './Victory';
 import { LevelSelect } from './LevelSelect';
 import { Onboarding } from './Onboarding';
+import { Title } from './Title';
+import { Manual } from './Manual';
 
 /** True when the viewport is taller than it is wide (portrait). */
 function usePortrait(): boolean {
@@ -43,6 +45,8 @@ export function App() {
   const portrait = usePortrait();
   const screen = useGame((s) => s.screen);
   if (portrait) return <RotateScreen />;
+  if (screen === 'title') return <Title />;
+  if (screen === 'manual') return <Manual />;
   if (screen === 'menu') return <LevelSelect />;
   return (
     <div className="app">

@@ -22,6 +22,7 @@ import {
 import { Bit, Circuit, GateType, LevelSpec } from '../sim/types';
 import { propagate, Wave } from '../sim/propagate';
 import { verify } from '../sim/verify';
+import { LEVELS } from '../levels';
 import { Camera, makeCamera, panBy, zoomAt, zoomToFit } from '../render/camera';
 import { GRID, snapPoint, unionBounds, Vec } from '../render/geometry';
 import {
@@ -33,7 +34,8 @@ import {
 import { sound } from '../audio/sound';
 
 export type Selection = { kind: 'node'; id: string } | { kind: 'wire'; id: string };
-export type Screen = 'menu' | 'play';
+/** Top-level app screens. `title` is the landing hero; `menu` is level select. */
+export type Screen = 'title' | 'menu' | 'play' | 'manual';
 export type Speed = 'slow' | 'fast';
 
 /** Board-time a pulse takes to cross one wire (must match the animation sampler). */
@@ -116,8 +118,12 @@ export interface GameState {
   onboardingSeen: Record<string, boolean>;
 
   // ---- navigation / level lifecycle ----
+  goToTitle: () => void;
   goToMenu: () => void;
+  goToManual: () => void;
   openLevel: (level: LevelSpec) => void;
+  /** The next level to play: first unsolved, or the last if all are cleared. */
+  continueLevel: () => LevelSpec;
   gatesRemaining: (type: GateType) => number;
   toggleMute: () => void;
   markOnboardingSeen: (levelId: string) => void;
@@ -187,7 +193,7 @@ function defaultInputs(level: LevelSpec): Record<string, boolean> {
 }
 
 export const useGame = create<GameState>((set, get) => ({
-  screen: 'menu',
+  screen: 'title',
   level: undefined as unknown as LevelSpec,
   circuit: { nodes: {}, wires: {} },
   camera: makeCamera(),
@@ -210,7 +216,16 @@ export const useGame = create<GameState>((set, get) => ({
   muted: sound.isMuted(),
   onboardingSeen: loadOnboarding(),
 
+  goToTitle: () => set({ screen: 'title', running: false, wave: null, victory: null }),
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
+  goToManual: () => set({ screen: 'manual' }),
+
+  continueLevel: () => {
+    // The imports are at module scope; LEVELS is the campaign in play order.
+    const { progress } = get();
+    const next = LEVELS.find((l) => !progress[l.id]);
+    return next ?? LEVELS[LEVELS.length - 1];
+  },
 
   toggleMute: () => {
     const next = !get().muted;

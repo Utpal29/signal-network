@@ -1,27 +1,39 @@
 /**
- * Verification: run a circuit against a level's test cases and report per-row
- * pass/fail. This feeds the truth-table debug panel — clicking a failing row
- * loads that input combination onto the board, so the row data here must carry
- * enough to reconstruct the input assignment.
+ * Verification: run a circuit against a level's tests and report pass/fail.
+ *
+ * A test is a timeline of one or more ticks (combinational levels are the
+ * one-tick case). Each test runs against a fresh circuit with state threaded
+ * across its ticks; it passes only if every tick's outputs match. This feeds the
+ * truth-table panel (combinational) and the timing diagram (sequential), and the
+ * per-tick input assignments let a failing case load straight onto the board.
  */
 
 import { validate, ValidationError } from './circuit';
-import { evaluate } from './evaluate';
-import { Bit, Circuit, LevelSpec, TestCase } from './types';
+import { evaluateTick, initState } from './evaluate';
+import { Bit, Circuit, LevelSpec, TestCase, testTicks } from './types';
 
-export interface RowResult {
-  test: TestCase;
-  /** The input assignment for this row (booleans), for loading onto the board. */
+export interface TickResult {
   inputs: Record<string, boolean>;
   expected: Record<string, boolean>;
   actual: Record<string, boolean>;
   pass: boolean;
 }
 
+export interface RowResult {
+  test: TestCase;
+  /** Per-tick results (length 1 for combinational tests). */
+  ticks: TickResult[];
+  /** True only if the circuit is valid AND every tick passes. */
+  pass: boolean;
+  // Convenience mirrors of the first/only tick, for the combinational table.
+  inputs: Record<string, boolean>;
+  expected: Record<string, boolean>;
+  actual: Record<string, boolean>;
+}
+
 export interface VerifyResult {
   /** True only if the circuit is valid AND every row passes. */
   pass: boolean;
-  /** False if the circuit failed structural/cycle validation. */
   valid: boolean;
   validationErrors: ValidationError[];
   rows: RowResult[];
@@ -36,34 +48,53 @@ function bitsToBool(rec: Record<string, Bit>): Record<string, boolean> {
 }
 
 /**
- * Verify a circuit against every test case in the level.
+ * Verify a circuit against every test in the level.
  *
- * An invalid circuit (cycle, floating required port, bad wire) fails overall and
- * still returns per-row results computed from the partial evaluation, so the
- * player sees which cases already work while debugging. Rows are only "pass"
- * when the circuit is also valid.
+ * An invalid circuit (combinational cycle, floating required port, bad wire)
+ * fails overall; its outputs are treated as all-off so the player still sees
+ * which cases their partial circuit satisfies. Rows only "pass" when the circuit
+ * is also valid.
  */
 export function verify(circuit: Circuit, level: LevelSpec): VerifyResult {
   const validation = validate(circuit);
+  const evaluable = !validation.errors.some((e) => e.type === 'cycle' || e.type === 'bad-ref');
   const rows: RowResult[] = [];
 
-  // A cycle or a dangling wire makes evaluation ill-defined (topoSort throws).
-  // The player hits these while editing, so degrade to "all outputs off" rather
-  // than crashing — they still see which rows their partial circuit satisfies.
-  const evaluable = !validation.errors.some((e) => e.type === 'cycle' || e.type === 'bad-ref');
-
   for (const test of level.tests) {
-    const inputs = bitsToBool(test.in);
-    const expected = bitsToBool(test.out);
-    const outputs = evaluable ? evaluate(circuit, inputs).outputs : {};
-    const actual: Record<string, boolean> = {};
+    const spec = testTicks(test);
+    let state = initState(circuit);
+    const ticks: TickResult[] = [];
     let rowPass = validation.ok;
-    for (const key of Object.keys(expected)) {
-      const got = outputs[key] ?? false;
-      actual[key] = got;
-      if (got !== expected[key]) rowPass = false;
+
+    for (const tick of spec) {
+      const inputs = bitsToBool(tick.in);
+      const expected = bitsToBool(tick.out);
+      let outputs: Record<string, boolean> = {};
+      if (evaluable) {
+        const stepped = evaluateTick(circuit, inputs, state);
+        outputs = stepped.result.outputs;
+        state = stepped.next;
+      }
+      const actual: Record<string, boolean> = {};
+      let tickPass = validation.ok;
+      for (const key of Object.keys(expected)) {
+        const got = outputs[key] ?? false;
+        actual[key] = got;
+        if (got !== expected[key]) tickPass = false;
+      }
+      if (!tickPass) rowPass = false;
+      ticks.push({ inputs, expected, actual, pass: tickPass });
     }
-    rows.push({ test, inputs, expected, actual, pass: rowPass });
+
+    const first = ticks[0];
+    rows.push({
+      test,
+      ticks,
+      pass: rowPass,
+      inputs: first.inputs,
+      expected: first.expected,
+      actual: first.actual,
+    });
   }
 
   const pass = validation.ok && rows.every((r) => r.pass);

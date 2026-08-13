@@ -1,32 +1,46 @@
 /**
  * Core simulation types. PURE data — no DOM, no React, no rendering concerns.
  *
- * A signal is a single boolean value travelling on a wire. v1 is combinational
- * only, but the model is deliberately kept extensible: nothing here assumes a
- * single evaluation pass, so tick-based evaluation (delays, latches) can be
- * layered on later without reshaping the graph.
+ * A signal is a single boolean value travelling on a wire. Evaluation is
+ * tick-based: combinational gates settle within a tick, and stateful components
+ * (see {@link SeqType}) latch a new value at the tick boundary. A purely
+ * combinational circuit is just the one-tick case, so nothing here special-cases
+ * it.
  */
 
-/** Gate types available in v1. NAND is introduced in level 9. */
+/** Combinational gate types — the domain of {@link applyGate}. */
 export type GateType = 'NOT' | 'AND' | 'OR' | 'NAND';
+
+/**
+ * Stateful (sequential) component types. A `DFF` is a D flip-flop / unit-tick
+ * memory: its output holds the value captured on the previous tick, and at the
+ * tick boundary it captures whatever is on its data input. Because its output
+ * depends on stored state (not on its input within the same tick), it *breaks
+ * feedback loops* — a circuit may be cyclic through a DFF and still evaluate.
+ */
+export type SeqType = 'DFF';
+
+/** Anything the player can place from the palette (gates + stateful parts). */
+export type ComponentType = GateType | SeqType;
 
 /**
  * A node in the circuit graph.
  * - `input`  : a level input terminal (a source; drives a value chosen per test)
  * - `output` : a level output terminal (a sink; the value read for verification)
- * - a gate type: a logic gate with fixed input arity and one output.
+ * - a component type: a gate or a stateful part, with fixed input arity.
  */
-export type NodeKind = 'input' | 'output' | GateType;
+export type NodeKind = 'input' | 'output' | ComponentType;
 
 /** Every node exposes exactly one output port (index 0) except output terminals. */
 export const OUTPUT_PORT = 0;
 
-/** Number of input ports for each gate type. */
-export const GATE_ARITY: Record<GateType, number> = {
+/** Number of input ports for each placeable component. */
+export const GATE_ARITY: Record<ComponentType, number> = {
   NOT: 1,
   AND: 2,
   OR: 2,
   NAND: 2,
+  DFF: 1,
 };
 
 export interface CircuitNode {
@@ -80,13 +94,37 @@ export interface Terminal {
   label: string;
 }
 
-export interface TestCase {
+/** One tick of a test: the inputs applied and the outputs expected that tick. */
+export interface TickSpec {
   in: Record<string, Bit>;
   out: Record<string, Bit>;
 }
 
-/** Max count per gate type on a level (0 = unavailable). */
-export type Palette = Partial<Record<GateType, number>>;
+/**
+ * A test case. Combinational levels use the single-tick `in`/`out` form.
+ * Sequential levels use `seq`: an ordered timeline of ticks run against one
+ * fresh circuit (state carried across ticks). The two forms are mutually
+ * exclusive; {@link testTicks} normalises either into a list of ticks.
+ */
+export interface TestCase {
+  in?: Record<string, Bit>;
+  out?: Record<string, Bit>;
+  seq?: TickSpec[];
+}
+
+/** Normalise a test case to its ordered ticks (combinational = one tick). */
+export function testTicks(test: TestCase): TickSpec[] {
+  if (test.seq) return test.seq;
+  return [{ in: test.in ?? {}, out: test.out ?? {} }];
+}
+
+/** Whether a level uses sequential (multi-tick) tests. */
+export function isSequential(level: LevelSpec): boolean {
+  return level.tests.some((t) => !!t.seq);
+}
+
+/** Max count per component type on a level (0 = unavailable). */
+export type Palette = Partial<Record<ComponentType, number>>;
 
 export interface LevelSpec {
   id: string;

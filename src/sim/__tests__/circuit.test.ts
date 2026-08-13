@@ -332,7 +332,7 @@ describe('gate counting & palette', () => {
   it('counts gates and gate types (terminals excluded)', () => {
     const c = build();
     expect(gateCount(c)).toBe(2);
-    expect(gateCountsByType(c)).toEqual({ NOT: 1, AND: 1, OR: 0, NAND: 0 });
+    expect(gateCountsByType(c)).toEqual({ NOT: 1, AND: 1, OR: 0, NAND: 0, DFF: 0 });
   });
 
   it('withinPalette passes when under budget', () => {

@@ -9,12 +9,14 @@
 import {
   Circuit,
   CircuitNode,
+  ComponentType,
   GATE_ARITY,
   GateType,
   LevelSpec,
   NodeKind,
   OUTPUT_PORT,
   PortRef,
+  SeqType,
   Wire,
 } from './types';
 
@@ -22,9 +24,19 @@ export function emptyCircuit(): Circuit {
   return { nodes: {}, wires: {} };
 }
 
-/** True for gate node kinds (i.e. not an input/output terminal). */
-export function isGate(kind: NodeKind): kind is GateType {
+/** True for any placeable component (a gate or stateful part), not a terminal. */
+export function isGate(kind: NodeKind): kind is ComponentType {
+  return kind !== 'input' && kind !== 'output';
+}
+
+/** True for combinational gates only — the domain of {@link applyGate}. */
+export function isCombinational(kind: NodeKind): kind is GateType {
   return kind === 'NOT' || kind === 'AND' || kind === 'OR' || kind === 'NAND';
+}
+
+/** True for stateful components (their output comes from stored state). */
+export function isStateful(kind: NodeKind): kind is SeqType {
+  return kind === 'DFF';
 }
 
 /** Number of input ports a node accepts. Terminals: input=0, output=1. */
@@ -72,10 +84,10 @@ export function addTerminal(
   };
 }
 
-/** Add a logic gate; returns the generated node id. */
+/** Add a component (gate or stateful part); returns the generated node id. */
 export function addGate(
   circuit: Circuit,
-  kind: GateType,
+  kind: ComponentType,
   pos?: { x: number; y: number },
 ): AddResult {
   const id = genId('g');
@@ -237,8 +249,9 @@ export function validate(circuit: Circuit): ValidationResult {
     }
   }
 
-  // Cycle detection over the node graph (Kahn's algorithm).
-  if (hasCycle(circuit, structurallyOk)) {
+  // Cycle detection. Only *combinational* loops are illegal — feedback through a
+  // stateful component (DFF) is well-defined and allowed.
+  if (hasCombinationalCycle(circuit, structurallyOk)) {
     errors.push({ type: 'cycle', message: 'circuit contains a feedback loop' });
   }
 
@@ -261,7 +274,21 @@ export interface NodeGraph {
  * may hold dangling wires must filter first (see {@link validate}, which passes
  * only structurally-sound wires).
  */
-export function buildGraph(circuit: Circuit, wires: Wire[] = Object.values(circuit.wires)): NodeGraph {
+export interface GraphOptions {
+  /**
+   * Drop edges terminating at a stateful component's input. A DFF's output is
+   * its stored value, independent of its input within a tick, so cutting these
+   * edges breaks feedback loops and yields the *combinational* dependency graph
+   * used for topological evaluation and combinational-cycle detection.
+   */
+  cutStatefulInputs?: boolean;
+}
+
+export function buildGraph(
+  circuit: Circuit,
+  wires: Wire[] = Object.values(circuit.wires),
+  opts: GraphOptions = {},
+): NodeGraph {
   const indegree = new Map<string, number>();
   const adj = new Map<string, string[]>();
   for (const id of Object.keys(circuit.nodes)) {
@@ -269,6 +296,7 @@ export function buildGraph(circuit: Circuit, wires: Wire[] = Object.values(circu
     adj.set(id, []);
   }
   for (const w of wires) {
+    if (opts.cutStatefulInputs && isStateful(circuit.nodes[w.to.node].kind)) continue;
     const list = adj.get(w.from.node) as string[];
     if (!list.includes(w.to.node)) {
       list.push(w.to.node);
@@ -278,9 +306,8 @@ export function buildGraph(circuit: Circuit, wires: Wire[] = Object.values(circu
   return { adj, indegree };
 }
 
-/** True if the directed node graph induced by `wires` contains a cycle. */
-export function hasCycle(circuit: Circuit, wires: Wire[] = Object.values(circuit.wires)): boolean {
-  const { adj, indegree } = buildGraph(circuit, wires);
+function graphHasCycle(circuit: Circuit, graph: NodeGraph): boolean {
+  const { adj, indegree } = graph;
   const queue: string[] = [];
   for (const [id, deg] of indegree) if (deg === 0) queue.push(id);
   let visited = 0;
@@ -294,6 +321,22 @@ export function hasCycle(circuit: Circuit, wires: Wire[] = Object.values(circuit
     }
   }
   return visited !== Object.keys(circuit.nodes).length;
+}
+
+/** True if the raw directed node graph contains any cycle. */
+export function hasCycle(circuit: Circuit, wires: Wire[] = Object.values(circuit.wires)): boolean {
+  return graphHasCycle(circuit, buildGraph(circuit, wires));
+}
+
+/**
+ * True if the circuit has a *combinational* cycle — a loop with no stateful
+ * component to break it. Feedback through a DFF is legal and is NOT a cycle here.
+ */
+export function hasCombinationalCycle(
+  circuit: Circuit,
+  wires: Wire[] = Object.values(circuit.wires),
+): boolean {
+  return graphHasCycle(circuit, buildGraph(circuit, wires, { cutStatefulInputs: true }));
 }
 
 // ---- Builder (for reference solutions & tests) ---------------------------
@@ -318,10 +361,15 @@ export class CircuitBuilder {
     return r.id;
   }
 
-  gate(kind: GateType): string {
+  gate(kind: ComponentType): string {
     const r = addGate(this.circuit, kind);
     this.circuit = r.circuit;
     return r.id;
+  }
+
+  /** Place a D flip-flop (unit-tick memory). Alias for `gate('DFF')`. */
+  dff(): string {
+    return this.gate('DFF');
   }
 
   /** Wire source node's output → destination node's input port (default 0). */
@@ -344,9 +392,9 @@ export function gateCount(circuit: Circuit): number {
   return n;
 }
 
-/** Count gates per type used in a circuit. */
-export function gateCountsByType(circuit: Circuit): Record<GateType, number> {
-  const counts: Record<GateType, number> = { NOT: 0, AND: 0, OR: 0, NAND: 0 };
+/** Count components per type used in a circuit. */
+export function gateCountsByType(circuit: Circuit): Record<ComponentType, number> {
+  const counts: Record<ComponentType, number> = { NOT: 0, AND: 0, OR: 0, NAND: 0, DFF: 0 };
   for (const node of Object.values(circuit.nodes)) {
     if (isGate(node.kind)) counts[node.kind] += 1;
   }
@@ -354,17 +402,17 @@ export function gateCountsByType(circuit: Circuit): Record<GateType, number> {
 }
 
 /**
- * Whether a circuit's gate usage fits within a level palette (max counts per
- * type; a missing/0 entry means that gate is unavailable). Returns the offending
- * gate types so the UI can explain *what* is over budget.
+ * Whether a circuit's component usage fits within a level palette (max counts
+ * per type; a missing/0 entry means that component is unavailable). Returns the
+ * offending types so the UI can explain *what* is over budget.
  */
 export function withinPalette(
   circuit: Circuit,
-  palette: Partial<Record<GateType, number>>,
-): { ok: boolean; over: GateType[] } {
+  palette: Partial<Record<ComponentType, number>>,
+): { ok: boolean; over: ComponentType[] } {
   const counts = gateCountsByType(circuit);
-  const over: GateType[] = [];
-  (Object.keys(counts) as GateType[]).forEach((type) => {
+  const over: ComponentType[] = [];
+  (Object.keys(counts) as ComponentType[]).forEach((type) => {
     const allowed = palette[type] ?? 0;
     if (counts[type] > allowed) over.push(type);
   });

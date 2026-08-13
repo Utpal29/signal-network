@@ -1,20 +1,29 @@
 /**
- * Combinational evaluation via topological sort. Each gate is evaluated exactly
- * once; the result is instant. The full port-value map is returned so both the
- * renderer and {@link propagate} can reuse it.
+ * Tick-based evaluation.
+ *
+ * Within a tick, combinational gates settle in topological order. Stateful
+ * components (DFF) contribute their *stored* value as a source and capture a new
+ * value at the tick boundary — so the graph is cut at stateful inputs (see
+ * {@link buildGraph} `cutStatefulInputs`), which makes feedback loops evaluable.
+ *
+ * A purely combinational circuit is the one-tick case: {@link evaluate} runs a
+ * single tick from empty state, exactly as before.
  */
 
-import { buildGraph, hasOutputPort, inputPortCount, isGate } from './circuit';
+import { buildGraph, hasOutputPort, inputPortCount, isCombinational, isStateful } from './circuit';
 import { Circuit, CircuitNode, GateType, Wire } from './types';
 
 export interface EvalResult {
   /** Level output terminal id → boolean value. */
   outputs: Record<string, boolean>;
-  /** Node id → the value on its output port (input terminals + gates). */
+  /** Node id → the value on its output port (inputs, gates, and DFF Q). */
   nodeOutputs: Record<string, boolean>;
   /** Wire id → the value it carries. */
   wireValues: Record<string, boolean>;
 }
+
+/** Stored value of each stateful node (DFF id → its current output Q). */
+export type SeqState = Record<string, boolean>;
 
 /** Apply a gate's boolean function to its ordered input values. */
 export function applyGate(kind: GateType, inputs: boolean[]): boolean {
@@ -31,11 +40,13 @@ export function applyGate(kind: GateType, inputs: boolean[]): boolean {
 }
 
 /**
- * Return node ids in a topological order (sources first). Throws if the graph
- * has a cycle — callers should {@link validate} first for a friendly message.
+ * Return node ids in combinational topological order (sources first). Stateful
+ * components are sources (their output is stored state), so feedback through
+ * them does not create a cycle. Throws only on a genuine *combinational* cycle —
+ * callers should {@link validate} first for a friendly message.
  */
 export function topoSort(circuit: Circuit): string[] {
-  const { adj, indegree } = buildGraph(circuit);
+  const { adj, indegree } = buildGraph(circuit, undefined, { cutStatefulInputs: true });
   const queue: string[] = [];
   for (const [id, deg] of indegree) if (deg === 0) queue.push(id);
   const order: string[] = [];
@@ -49,7 +60,7 @@ export function topoSort(circuit: Circuit): string[] {
     }
   }
   if (order.length !== Object.keys(circuit.nodes).length) {
-    throw new Error('cannot evaluate: circuit contains a cycle');
+    throw new Error('cannot evaluate: circuit contains a combinational cycle');
   }
   return order;
 }
@@ -63,14 +74,25 @@ function driverByPort(circuit: Circuit): Map<string, Wire> {
   return map;
 }
 
+/** Initial state: every stateful component holds false (off). */
+export function initState(circuit: Circuit): SeqState {
+  const state: SeqState = {};
+  for (const node of Object.values(circuit.nodes)) {
+    if (isStateful(node.kind)) state[node.id] = false;
+  }
+  return state;
+}
+
 /**
- * Evaluate a circuit for a given assignment of input terminals.
- *
- * Unconnected gate inputs default to `false` — this lets the renderer show a
- * live (if incomplete) circuit without throwing. Use {@link validate} to decide
- * whether a circuit is "complete"; evaluation itself is total for any DAG.
+ * Evaluate one tick: settle every node's output given the input assignment and
+ * the current stored state. Unconnected inputs default to false, so evaluation
+ * is total for any combinational-acyclic circuit.
  */
-export function evaluate(circuit: Circuit, inputs: Record<string, boolean>): EvalResult {
+export function evaluate(
+  circuit: Circuit,
+  inputs: Record<string, boolean>,
+  state: SeqState = initState(circuit),
+): EvalResult {
   const order = topoSort(circuit);
   const drivers = driverByPort(circuit);
   const nodeOutputs: Record<string, boolean> = {};
@@ -89,7 +111,10 @@ export function evaluate(circuit: Circuit, inputs: Record<string, boolean>): Eva
       nodeOutputs[id] = inputs[node.terminal as string] ?? false;
     } else if (node.kind === 'output') {
       outputs[node.terminal as string] = inputValueForPort(node, 0);
-    } else if (isGate(node.kind)) {
+    } else if (isStateful(node.kind)) {
+      // A DFF's output is its stored value (independent of its input this tick).
+      nodeOutputs[id] = state[id] ?? false;
+    } else if (isCombinational(node.kind)) {
       const values: boolean[] = [];
       for (let p = 0; p < inputPortCount(node); p += 1) {
         values.push(inputValueForPort(node, p));
@@ -98,12 +123,45 @@ export function evaluate(circuit: Circuit, inputs: Record<string, boolean>): Eva
     }
   }
 
-  // Fill wire values now that every source node has settled. A source without
-  // an output port (a degenerate wire out of an output terminal) carries false.
   for (const w of Object.values(circuit.wires)) {
     const src = circuit.nodes[w.from.node];
     wireValues[w.id] = hasOutputPort(src) ? nodeOutputs[w.from.node] : false;
   }
 
   return { outputs, nodeOutputs, wireValues };
+}
+
+/**
+ * Evaluate one tick and compute the next state. Each DFF captures the value on
+ * its data input (port 0) as its stored output for the following tick.
+ */
+export function evaluateTick(
+  circuit: Circuit,
+  inputs: Record<string, boolean>,
+  state: SeqState,
+): { result: EvalResult; next: SeqState } {
+  const result = evaluate(circuit, inputs, state);
+  const drivers = driverByPort(circuit);
+  const next: SeqState = {};
+  for (const node of Object.values(circuit.nodes)) {
+    if (!isStateful(node.kind)) continue;
+    const w = drivers.get(`${node.id}:0`);
+    next[node.id] = w ? result.nodeOutputs[w.from.node] ?? false : false;
+  }
+  return { result, next };
+}
+
+/**
+ * Run a circuit over an ordered sequence of per-tick input assignments, starting
+ * from a fresh state. Returns each tick's evaluation, threading state forward.
+ */
+export function run(circuit: Circuit, ticks: Record<string, boolean>[]): EvalResult[] {
+  let state = initState(circuit);
+  const perTick: EvalResult[] = [];
+  for (const inputs of ticks) {
+    const { result, next } = evaluateTick(circuit, inputs, state);
+    perTick.push(result);
+    state = next;
+  }
+  return perTick;
 }

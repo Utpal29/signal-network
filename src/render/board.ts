@@ -16,7 +16,7 @@
  * The renderer is a pure consumer of sim state; it never mutates circuit logic.
  */
 
-import { hasOutputPort, inputPortCount, isGate } from '../sim/circuit';
+import { hasOutputPort, inputPortCount, isGate, isStateful } from '../sim/circuit';
 import { Circuit, CircuitNode } from '../sim/types';
 import { EvalResult } from '../sim/evaluate';
 import { Camera, screenToWorld, worldToScreen } from './camera';
@@ -607,6 +607,22 @@ function drawGate(
   ctx.textBaseline = 'middle';
   ctx.fillText(nodeLabel(node), cx, (tl.y + br.y) / 2 + 1);
   ctx.restore();
+
+  // Flip-flop clock notch: a small ▷ at the data-input edge, the schematic
+  // convention that marks an edge-triggered (memory) component.
+  if (isStateful(node.kind) && scale > 0.5) {
+    const port = worldToScreen(camera, inputPortPos(node, 0));
+    ctx.save();
+    ctx.strokeStyle = lit ? COLORS.chipLitStroke : COLORS.textDim;
+    ctx.lineWidth = 1.5;
+    const s = Math.max(4, 6 * scale);
+    ctx.beginPath();
+    ctx.moveTo(tl.x + 3, port.y - s);
+    ctx.lineTo(tl.x + 3 + s, port.y);
+    ctx.lineTo(tl.x + 3, port.y + s);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawTerminal(ctx: CanvasRenderingContext2D, view: ViewState, node: CircuitNode): void {

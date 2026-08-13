@@ -5,6 +5,7 @@ import { Palette } from './Palette';
 import { HUD } from './HUD';
 import { Controls } from './Controls';
 import { TruthTable } from './TruthTable';
+import { TimingDiagram } from './TimingDiagram';
 import { Victory } from './Victory';
 import { LevelSelect } from './LevelSelect';
 import { Onboarding } from './Onboarding';
@@ -44,6 +45,7 @@ function RotateScreen() {
 export function App() {
   const portrait = usePortrait();
   const screen = useGame((s) => s.screen);
+  const sequential = useGame((s) => s.sequential);
   if (portrait) return <RotateScreen />;
   if (screen === 'title') return <Title />;
   if (screen === 'manual') return <Manual />;
@@ -56,7 +58,7 @@ export function App() {
         <HUD />
         <Controls />
       </div>
-      <TruthTable />
+      {sequential ? <TimingDiagram /> : <TruthTable />}
       <Victory />
       <Onboarding />
     </div>

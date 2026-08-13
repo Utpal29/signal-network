@@ -122,6 +122,22 @@ export function Manual() {
         </section>
 
         <section className="manual-sec">
+          <h2>Memory &amp; ticks</h2>
+          <p className="manual-lead">
+            Later systems run over <em>time</em>, measured in ticks. Most parts settle instantly each
+            tick, but the <b>DFF</b> (flip-flop) is different: its output is whatever its input was on
+            the <em>previous</em> tick. That one-tick memory is what lets a circuit count, remember, and
+            react to a sequence.
+          </p>
+          <p className="manual-lead">
+            Because a DFF&rsquo;s output comes from stored state, you can wire its output back into its
+            own logic — a <b>feedback loop</b> that would be illegal with gates alone. On these systems
+            the tests become a <b>timeline</b>: press Run to play it out tick by tick, and tap any tick
+            to inspect that moment on the board.
+          </p>
+        </section>
+
+        <section className="manual-sec">
           <h2>Scoring</h2>
           <ul className="score-list">
             <li>

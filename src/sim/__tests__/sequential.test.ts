@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CircuitBuilder, hasCombinationalCycle, hasCycle, validate } from '../circuit';
 import { evaluate, evaluateTick, initState, run } from '../evaluate';
 import { verify } from '../verify';
-import { isSequential, LevelSpec, testTicks } from '../types';
+import { isSequential, LevelSpec, testTicks, TickSpec } from '../types';
 
 /** A -> DFF -> OUT : a one-tick delay register. */
 function delayCircuit() {
@@ -72,7 +72,7 @@ describe('testTicks', () => {
     expect(testTicks({})).toEqual([{ in: {}, out: {} }]);
   });
   it('returns the seq as-is for a sequential test', () => {
-    const seq = [{ in: { A: 0 }, out: { O: 1 } }];
+    const seq: TickSpec[] = [{ in: { A: 0 }, out: { O: 1 } }];
     expect(testTicks({ seq })).toBe(seq);
   });
 });
@@ -80,8 +80,8 @@ describe('testTicks', () => {
 describe('isSequential', () => {
   const base = { id: 'x', title: 't', brief: 'b', palette: {}, parGates: 0, hint: 'h' };
   it('is true when any test has a seq, false otherwise', () => {
-    const combo = { ...base, inputs: [{ id: 'A', label: 'A' }], outputs: [{ id: 'O', label: 'O' }], tests: [{ in: { A: 0 }, out: { O: 0 } }] } as LevelSpec;
-    const seq = { ...base, inputs: [{ id: 'A', label: 'A' }], outputs: [{ id: 'O', label: 'O' }], tests: [{ seq: [{ in: { A: 0 }, out: { O: 0 } }] }] } as LevelSpec;
+    const combo = { ...base, inputs: [{ id: 'A', label: 'A' }], outputs: [{ id: 'O', label: 'O' }], tests: [{ in: { A: 0 }, out: { O: 0 } }] } as unknown as LevelSpec;
+    const seq = { ...base, inputs: [{ id: 'A', label: 'A' }], outputs: [{ id: 'O', label: 'O' }], tests: [{ seq: [{ in: { A: 0 }, out: { O: 0 } }] }] } as unknown as LevelSpec;
     expect(isSequential(combo)).toBe(false);
     expect(isSequential(seq)).toBe(true);
   });

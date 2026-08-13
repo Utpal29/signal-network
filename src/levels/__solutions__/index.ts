@@ -155,4 +155,59 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(and2, out);
     return b.build();
   },
+
+  // --- 2.0 sequential levels ---
+
+  // OUT(t) = A(t-1) : a one-tick delay.
+  'level-11': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const d = b.dff();
+    const out = b.output('OUT');
+    b.wire(a, d);
+    b.wire(d, out);
+    return b.build();
+  },
+
+  // Toggle: D = T XOR Q, OUT = Q. XOR = (T OR Q) AND NOT(T AND Q).
+  'level-12': () => {
+    const b = new CircuitBuilder();
+    const t = b.input('T');
+    const out = b.output('OUT');
+    const d = b.dff();
+    const or = b.gate('OR');
+    const and = b.gate('AND');
+    const notAnd = b.gate('NOT');
+    const xor = b.gate('AND');
+    b.wire(t, or, 0);
+    b.wire(d, or, 1); // Q feeds back
+    b.wire(t, and, 0);
+    b.wire(d, and, 1);
+    b.wire(and, notAnd);
+    b.wire(or, xor, 0);
+    b.wire(notAnd, xor, 1);
+    b.wire(xor, d);
+    b.wire(d, out);
+    return b.build();
+  },
+
+  // Set-reset latch: D = (S OR Q) AND NOT R, OUT = Q (reset wins).
+  'level-13': () => {
+    const b = new CircuitBuilder();
+    const s = b.input('S');
+    const r = b.input('R');
+    const out = b.output('OUT');
+    const d = b.dff();
+    const or = b.gate('OR');
+    const notR = b.gate('NOT');
+    const and = b.gate('AND');
+    b.wire(s, or, 0);
+    b.wire(d, or, 1); // Q feeds back
+    b.wire(r, notR);
+    b.wire(or, and, 0);
+    b.wire(notR, and, 1);
+    b.wire(and, d);
+    b.wire(d, out);
+    return b.build();
+  },
 };

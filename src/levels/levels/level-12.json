@@ -1,0 +1,22 @@
+{
+  "id": "level-12",
+  "title": "Toggle",
+  "brief": "While the switch is on, the output flips each tick. While it is off, the output holds.",
+  "inputs": [{ "id": "T", "label": "Switch" }],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "NOT": 1, "AND": 2, "OR": 1, "DFF": 1 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "T": 1 }, "out": { "OUT": 0 } },
+        { "in": { "T": 1 }, "out": { "OUT": 1 } },
+        { "in": { "T": 0 }, "out": { "OUT": 0 } },
+        { "in": { "T": 1 }, "out": { "OUT": 0 } },
+        { "in": { "T": 0 }, "out": { "OUT": 1 } },
+        { "in": { "T": 0 }, "out": { "OUT": 1 } }
+      ]
+    }
+  ],
+  "parGates": 5,
+  "hint": "Feed the flip-flop with the switch XOR its own output: flip when the switch is on, keep otherwise."
+}

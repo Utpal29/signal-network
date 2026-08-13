@@ -15,11 +15,14 @@ const EXPECTED_ORDER = [
   ['level-08', 'Single dock'],
   ['level-09', 'Rationing'],
   ['level-10', 'The lock'],
+  ['level-11', 'Memory'],
+  ['level-12', 'Toggle'],
+  ['level-13', 'Latch'],
 ] as const;
 
 describe('campaign registry', () => {
-  it('loads exactly the 10 v1 levels in order', () => {
-    expect(LEVELS).toHaveLength(10);
+  it('loads every campaign level in order', () => {
+    expect(LEVELS).toHaveLength(EXPECTED_ORDER.length);
     expect(LEVELS.map((l) => [l.id, l.title])).toEqual(EXPECTED_ORDER.map((e) => [e[0], e[1]]));
   });
 

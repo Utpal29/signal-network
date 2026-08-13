@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { SPEED_MS, TRAVEL, useGame } from '../state/store';
+import { SEQ_TICK_MS, SPEED_MS, TRAVEL, useGame } from '../state/store';
 import { screenToWorld } from '../render/camera';
 import { Vec } from '../render/geometry';
 import { hitTest } from '../render/picking';
 import { draw } from '../render/board';
 import { sampleWave } from '../render/animation';
-import { evaluate, EvalResult } from '../sim/evaluate';
-import { Circuit } from '../sim/types';
+import { evaluate, EvalResult, SeqState } from '../sim/evaluate';
+import { Circuit, testTicks } from '../sim/types';
 import { GestureController, GestureHandlers } from '../render/input';
 
 /** Duration of the power-up light sweep that plays when a run starts. */
@@ -16,9 +16,9 @@ const REDUCED_MOTION =
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Evaluate for colouring; tolerate an invalid (mid-edit) circuit. */
-function safeEvaluate(circuit: Circuit, inputs: Record<string, boolean>): EvalResult | null {
+function safeEvaluate(circuit: Circuit, inputs: Record<string, boolean>, state?: SeqState): EvalResult | null {
   try {
-    return evaluate(circuit, inputs);
+    return evaluate(circuit, inputs, state);
   } catch {
     return null;
   }
@@ -121,11 +121,23 @@ export function Board() {
     let raf = 0;
     const render = () => {
       const s = useGame.getState();
-      const values = safeEvaluate(s.circuit, s.activeInputs);
+      // Sequential circuits are coloured from their accrued state; combinational
+      // from a fresh evaluation.
+      const values = safeEvaluate(s.circuit, s.activeInputs, s.sequential ? s.seqState : undefined);
 
       let pulse = null;
       let powerUp: number | null = null;
-      if (s.running && s.wave) {
+      if (s.running && s.sequential) {
+        // Advance the tick timeline over real time; loadTick re-accrues state.
+        const ticks = testTicks(s.level.tests[s.activeTest]);
+        const elapsed = performance.now() - s.runStartedAt;
+        const tick = Math.floor(elapsed / SEQ_TICK_MS[s.speed]);
+        if (tick >= ticks.length) {
+          s.onAnimationComplete();
+        } else if (tick !== s.seqTick) {
+          s.loadTick(s.activeTest, tick);
+        }
+      } else if (s.running && s.wave) {
         const sinceRun = performance.now() - s.runStartedAt;
         pulse = sampleWave(s.wave, sinceRun / SPEED_MS[s.speed], TRAVEL);
         if (pulse.done) s.onAnimationComplete();

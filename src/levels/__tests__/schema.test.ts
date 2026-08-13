@@ -95,6 +95,16 @@ describe('validateLevel', () => {
     expect(errorPath(l)).toContain('tests');
   });
 
+  it('accepts a sequential (seq) test and flags an empty seq', () => {
+    const good2 = clone();
+    good2.tests = [{ seq: [{ in: { A: 0 }, out: { OUT: 1 } }, { in: { A: 1 }, out: { OUT: 0 } }] }];
+    expect(validateLevel(good2).ok).toBe(true);
+
+    const bad = clone();
+    bad.tests = [{ seq: [] }];
+    expect(errorPath(bad)).toContain('tests[0].seq');
+  });
+
   it('flags tests with non-object in/out', () => {
     const l = clone();
     l.tests = [{ in: 1, out: 2 }];

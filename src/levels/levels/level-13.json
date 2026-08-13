@@ -1,0 +1,26 @@
+{
+  "id": "level-13",
+  "title": "Latch",
+  "brief": "Set turns the output on and it stays on; Reset turns it off. Reset wins if both fire.",
+  "inputs": [
+    { "id": "S", "label": "Set" },
+    { "id": "R", "label": "Reset" }
+  ],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "NOT": 1, "AND": 1, "OR": 1, "DFF": 1 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "S": 1, "R": 0 }, "out": { "OUT": 0 } },
+        { "in": { "S": 0, "R": 0 }, "out": { "OUT": 1 } },
+        { "in": { "S": 0, "R": 0 }, "out": { "OUT": 1 } },
+        { "in": { "S": 0, "R": 1 }, "out": { "OUT": 1 } },
+        { "in": { "S": 0, "R": 0 }, "out": { "OUT": 0 } },
+        { "in": { "S": 1, "R": 1 }, "out": { "OUT": 0 } },
+        { "in": { "S": 0, "R": 0 }, "out": { "OUT": 0 } }
+      ]
+    }
+  ],
+  "parGates": 4,
+  "hint": "Keep the flip-flop set: feed it (Set OR its own output), then AND with NOT Reset."
+}

@@ -16,11 +16,12 @@ import {
   disconnect,
   gateCount,
   gateCountsByType,
-  hasCycle,
+  hasCombinationalCycle,
   removeNode,
 } from '../sim/circuit';
-import { Bit, Circuit, GateType, LevelSpec } from '../sim/types';
+import { Bit, Circuit, ComponentType, isSequential, LevelSpec, testTicks } from '../sim/types';
 import { propagate, Wave } from '../sim/propagate';
+import { evaluateTick, initState, SeqState } from '../sim/evaluate';
 import { verify } from '../sim/verify';
 import { LEVELS } from '../levels';
 import { Camera, makeCamera, panBy, zoomAt, zoomToFit } from '../render/camera';
@@ -42,6 +43,8 @@ export type Speed = 'slow' | 'fast';
 export const TRAVEL = 1;
 /** Real milliseconds per board-time unit, per speed setting. */
 export const SPEED_MS: Record<Speed, number> = { slow: 650, fast: 240 };
+/** Real milliseconds per tick when a sequential circuit plays. */
+export const SEQ_TICK_MS: Record<Speed, number> = { slow: 700, fast: 340 };
 
 export interface Victory {
   levelId: string;
@@ -94,7 +97,7 @@ export interface GameState {
   level: LevelSpec;
   circuit: Circuit;
   camera: Camera;
-  armedGate: GateType | null;
+  armedGate: ComponentType | null;
   pendingSource: string | null;
   selection: Selection | null;
   message: string | null;
@@ -117,6 +120,16 @@ export interface GameState {
   /** Level ids whose onboarding overlay has been dismissed (persisted). */
   onboardingSeen: Record<string, boolean>;
 
+  // ---- sequential runtime (only meaningful when the level is sequential) ----
+  /** True if the current level uses multi-tick tests. */
+  sequential: boolean;
+  /** Stored state (DFF values) at the currently displayed tick. */
+  seqState: SeqState;
+  /** Index of the test whose timeline is loaded on the board. */
+  activeTest: number;
+  /** Currently displayed tick within the active test. */
+  seqTick: number;
+
   // ---- navigation / level lifecycle ----
   goToTitle: () => void;
   goToMenu: () => void;
@@ -124,12 +137,12 @@ export interface GameState {
   openLevel: (level: LevelSpec) => void;
   /** The next level to play: first unsolved, or the last if all are cleared. */
   continueLevel: () => LevelSpec;
-  gatesRemaining: (type: GateType) => number;
+  gatesRemaining: (type: ComponentType) => number;
   toggleMute: () => void;
   markOnboardingSeen: (levelId: string) => void;
 
   // ---- palette / placement ----
-  armGate: (type: GateType) => void;
+  armGate: (type: ComponentType) => void;
   disarm: () => void;
   placeGate: (world: Vec) => void;
 
@@ -148,6 +161,8 @@ export interface GameState {
   // ---- inputs / run ----
   toggleInput: (terminal: string) => void;
   loadTestInputs: (inputs: Record<string, boolean>) => void;
+  /** Load a specific tick of a sequential test onto the board (state accrued). */
+  loadTick: (testIndex: number, tick: number) => void;
   run: () => void;
   skipRun: () => void;
   stopRun: () => void;
@@ -184,9 +199,9 @@ export function layoutLevel(level: LevelSpec): Circuit {
   return circuit;
 }
 
-/** Default input assignment for a freshly opened level (its first test case). */
+/** Default input assignment for a freshly opened level (its first test's tick 0). */
 function defaultInputs(level: LevelSpec): Record<string, boolean> {
-  const first = level.tests[0]?.in ?? {};
+  const first = level.tests[0] ? testTicks(level.tests[0])[0].in : {};
   const out: Record<string, boolean> = {};
   for (const t of level.inputs) out[t.id] = bitToBool(first[t.id] ?? 0);
   return out;
@@ -215,6 +230,10 @@ export const useGame = create<GameState>((set, get) => ({
   progress: progressStore.all(),
   muted: sound.isMuted(),
   onboardingSeen: loadOnboarding(),
+  sequential: false,
+  seqState: {},
+  activeTest: 0,
+  seqTick: 0,
 
   goToTitle: () => set({ screen: 'title', running: false, wave: null, victory: null }),
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
@@ -258,7 +277,27 @@ export const useGame = create<GameState>((set, get) => ({
       hintVisible: false,
       victory: null,
       runPassed: false,
+      sequential: isSequential(level),
+      seqState: {},
+      activeTest: 0,
+      seqTick: 0,
     }),
+
+  loadTick: (testIndex, tick) => {
+    const { level, circuit } = get();
+    const spec = testTicks(level.tests[testIndex]);
+    const clamped = Math.max(0, Math.min(tick, spec.length - 1));
+    // Accrue state by running ticks 0..clamped-1 from a fresh start.
+    let state = initState(circuit);
+    for (let i = 0; i < clamped; i += 1) {
+      const inputs: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(spec[i].in)) inputs[k] = v === 1;
+      state = evaluateTick(circuit, inputs, state).next;
+    }
+    const activeInputs: Record<string, boolean> = {};
+    for (const t of level.inputs) activeInputs[t.id] = spec[clamped].in[t.id] === 1;
+    set({ activeTest: testIndex, seqTick: clamped, seqState: state, activeInputs, selection: null });
+  },
 
   gatesRemaining: (type) => {
     const { level, circuit } = get();
@@ -307,9 +346,9 @@ export const useGame = create<GameState>((set, get) => ({
       set({ pendingSource: null, message: reason });
       return;
     }
-    if (hasCycle(result.circuit)) {
+    if (hasCombinationalCycle(result.circuit)) {
       sound.error();
-      set({ pendingSource: null, message: 'That would create a loop' });
+      set({ pendingSource: null, message: 'That loop has no memory to break it' });
       return;
     }
     sound.connect();
@@ -345,11 +384,26 @@ export const useGame = create<GameState>((set, get) => ({
   loadTestInputs: (inputs) => set({ activeInputs: { ...inputs }, running: false, selection: null }),
 
   run: () => {
-    const { circuit, level, activeInputs } = get();
+    const { circuit, level, activeInputs, sequential } = get();
     const result = verify(circuit, level);
-    const wave = propagate(circuit, activeInputs, { travelTime: TRAVEL });
     sound.unlock(); // called from the Run tap — warms the audio context
     sound.tick();
+    if (sequential) {
+      // Play the active test's timeline: the Board loop advances seqTick over
+      // time (see SEQ_TICK_MS) and calls loadTick; a null wave signals seq mode.
+      get().loadTick(get().activeTest, 0);
+      set({
+        wave: null,
+        running: true,
+        runStartedAt: (globalThis.performance ?? Date).now(),
+        runPassed: result.pass,
+        selection: null,
+        armedGate: null,
+        pendingSource: null,
+      });
+      return;
+    }
+    const wave = propagate(circuit, activeInputs, { travelTime: TRAVEL });
     set({
       wave,
       running: true,
@@ -363,21 +417,22 @@ export const useGame = create<GameState>((set, get) => ({
 
   skipRun: () => {
     // Jump straight to the settled state and resolve any win immediately.
-    set({ running: false });
     get().onAnimationComplete();
   },
 
   stopRun: () => set({ running: false }),
 
   onAnimationComplete: () => {
-    if (!get().wave) return;
-    const { runPassed, level, circuit, hintUsed, victory } = get();
+    // Only resolve an active run (works for both the combinational wave and the
+    // sequential tick playback, which has no wave). The running flag also guards
+    // against the Board loop calling this on every frame past the end.
+    if (!get().running) return;
+    const { runPassed, level, circuit, hintUsed } = get();
     set({ running: false });
     if (!runPassed) {
-      if (!victory) sound.fail();
+      sound.fail();
       return;
     }
-    if (victory) return;
     sound.levelComplete();
     const gc = gateCount(circuit);
     const stars = starsFor(gc, level.parGates);

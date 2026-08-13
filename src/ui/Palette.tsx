@@ -1,9 +1,9 @@
 import { useGame } from '../state/store';
 import { gateCountsByType } from '../sim/circuit';
-import { GateType } from '../sim/types';
+import { ComponentType } from '../sim/types';
 
-/** Display order for gate buttons. */
-const GATE_ORDER: GateType[] = ['NOT', 'AND', 'OR', 'NAND'];
+/** Display order for palette buttons (gates, then stateful parts). */
+const GATE_ORDER: ComponentType[] = ['NOT', 'AND', 'OR', 'NAND', 'DFF'];
 
 export function Palette() {
   const level = useGame((s) => s.level);

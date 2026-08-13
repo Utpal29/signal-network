@@ -352,6 +352,137 @@ body,
   color: var(--muted);
 }
 
+/* ---- Timing diagram (sequential) ---- */
+.timing {
+  flex: 0 0 auto;
+  width: 240px;
+  background: var(--panel);
+  border-left: 1px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+  overflow: hidden;
+}
+.timing-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--stroke);
+  background: var(--panel-2);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.timing-head .ok {
+  color: var(--good);
+}
+.timing-head .bad {
+  color: var(--danger);
+}
+.timing-tests {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px 0;
+  flex-wrap: wrap;
+}
+.tt-tab {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--stroke-strong);
+  background: var(--panel-2);
+  color: var(--muted);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.tt-tab.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tt-tab.pass {
+  border-left: 3px solid var(--good);
+}
+.tt-tab.fail {
+  border-left: 3px solid var(--danger);
+}
+.timing-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+}
+.timing-note {
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+.timing-scroll {
+  overflow-x: auto;
+}
+.timing table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.timing th.sig {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+  text-align: right;
+  padding: 4px 8px 4px 2px;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+}
+.timing thead th {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.timing thead th.active {
+  color: var(--accent);
+}
+.timing tbody tr.in .wv.hi span {
+  color: var(--accent-ink);
+}
+.wv {
+  width: 22px;
+  height: 24px;
+  text-align: center;
+  font-size: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.wv.lo {
+  color: var(--muted);
+  border-bottom: 2px solid var(--stroke-strong);
+}
+.wv.hi {
+  color: var(--accent);
+  background: rgba(255, 179, 0, 0.1);
+  border-top: 2px solid var(--accent);
+}
+.wv.wrong {
+  color: var(--danger);
+  background: rgba(255, 138, 92, 0.18);
+  border-color: var(--danger);
+}
+.wv.active {
+  outline: 1px solid var(--sel);
+  outline-offset: -1px;
+}
+.timing-hint {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 /* ---- Stars ---- */
 .stars .star {
   color: var(--stroke-strong);

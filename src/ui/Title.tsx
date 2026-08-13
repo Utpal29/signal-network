@@ -7,6 +7,8 @@ export function Title() {
   const progress = useGame((s) => s.progress);
   const goToMenu = useGame((s) => s.goToMenu);
   const goToManual = useGame((s) => s.goToManual);
+  const goToStats = useGame((s) => s.goToStats);
+  const goToSettings = useGame((s) => s.goToSettings);
   const openLevel = useGame((s) => s.openLevel);
   const continueLevel = useGame((s) => s.continueLevel);
 
@@ -43,6 +45,12 @@ export function Title() {
           <button className="tbtn" onClick={goToManual}>
             Field manual
           </button>
+        </div>
+
+        <div className="title-links">
+          <button onClick={goToStats}>Ship status</button>
+          <span>·</span>
+          <button onClick={goToSettings}>Settings</button>
         </div>
 
         {hasProgress && (

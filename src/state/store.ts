@@ -36,7 +36,7 @@ import { sound } from '../audio/sound';
 
 export type Selection = { kind: 'node'; id: string } | { kind: 'wire'; id: string };
 /** Top-level app screens. `title` is the landing hero; `menu` is level select. */
-export type Screen = 'title' | 'menu' | 'play' | 'manual';
+export type Screen = 'title' | 'menu' | 'play' | 'manual' | 'stats' | 'settings';
 export type Speed = 'slow' | 'fast';
 
 /** Board-time a pulse takes to cross one wire (must match the animation sampler). */
@@ -134,6 +134,10 @@ export interface GameState {
   goToTitle: () => void;
   goToMenu: () => void;
   goToManual: () => void;
+  goToStats: () => void;
+  goToSettings: () => void;
+  /** Wipe all saved progress and onboarding (Settings). */
+  resetProgress: () => void;
   openLevel: (level: LevelSpec) => void;
   /** The next level to play: first unsolved, or the last if all are cleared. */
   continueLevel: () => LevelSpec;
@@ -238,6 +242,14 @@ export const useGame = create<GameState>((set, get) => ({
   goToTitle: () => set({ screen: 'title', running: false, wave: null, victory: null }),
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
   goToManual: () => set({ screen: 'manual' }),
+  goToStats: () => set({ screen: 'stats' }),
+  goToSettings: () => set({ screen: 'settings' }),
+
+  resetProgress: () => {
+    progressStore.clear();
+    saveOnboarding({});
+    set({ progress: {}, onboardingSeen: {} });
+  },
 
   continueLevel: () => {
     // The imports are at module scope; LEVELS is the campaign in play order.

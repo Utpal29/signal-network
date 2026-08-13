@@ -79,6 +79,15 @@ describe('createProgressStore', () => {
     expect(reopened.all()['level-01'].stars).toBe(3);
   });
 
+  it('clear() wipes saved progress and persists the wipe', () => {
+    const storage = fakeStorage();
+    const store = createProgressStore(storage);
+    store.save(rec({ stars: 3 }));
+    store.clear();
+    expect(store.all()).toEqual({});
+    expect(createProgressStore(storage).all()).toEqual({});
+  });
+
   it('falls back to memory when storage is unavailable', () => {
     const store = createProgressStore(null);
     const saved = store.save(rec({ stars: 2 }));

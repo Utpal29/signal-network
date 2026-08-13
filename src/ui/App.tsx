@@ -11,6 +11,8 @@ import { LevelSelect } from './LevelSelect';
 import { Onboarding } from './Onboarding';
 import { Title } from './Title';
 import { Manual } from './Manual';
+import { Stats } from './Stats';
+import { Settings } from './Settings';
 
 /** True when the viewport is taller than it is wide (portrait). */
 function usePortrait(): boolean {
@@ -49,6 +51,8 @@ export function App() {
   if (portrait) return <RotateScreen />;
   if (screen === 'title') return <Title />;
   if (screen === 'manual') return <Manual />;
+  if (screen === 'stats') return <Stats />;
+  if (screen === 'settings') return <Settings />;
   if (screen === 'menu') return <LevelSelect />;
   return (
     <div className="app">

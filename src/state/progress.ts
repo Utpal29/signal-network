@@ -46,6 +46,8 @@ export interface ProgressStore {
   get(levelId: string): ScoreRecord | undefined;
   /** Save a result, keeping the player's best. Returns the stored record. */
   save(record: ScoreRecord): ScoreRecord;
+  /** Wipe all saved progress. */
+  clear(): void;
 }
 
 const STORAGE_KEY = 'signal-network:progress:v1';
@@ -100,6 +102,10 @@ export function createProgressStore(storage: Storage | null = safeStorage()): Pr
       cache = { ...cache, [record.levelId]: merged };
       persist();
       return merged;
+    },
+    clear: () => {
+      cache = {};
+      persist();
     },
   };
 }

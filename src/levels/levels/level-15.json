@@ -1,0 +1,23 @@
+{
+  "id": "level-15",
+  "title": "Ignition",
+  "brief": "Emit a single pulse the moment the trigger switches on — nothing more until it switches off and on again.",
+  "inputs": [{ "id": "A", "label": "Trigger" }],
+  "outputs": [{ "id": "OUT", "label": "Pulse" }],
+  "palette": { "NOT": 1, "AND": 1, "DFF": 1 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "A": 0 }, "out": { "OUT": 0 } },
+        { "in": { "A": 1 }, "out": { "OUT": 1 } },
+        { "in": { "A": 1 }, "out": { "OUT": 0 } },
+        { "in": { "A": 0 }, "out": { "OUT": 0 } },
+        { "in": { "A": 0 }, "out": { "OUT": 0 } },
+        { "in": { "A": 1 }, "out": { "OUT": 1 } },
+        { "in": { "A": 0 }, "out": { "OUT": 0 } }
+      ]
+    }
+  ],
+  "parGates": 3,
+  "hint": "Fire only when the trigger is on now but was off a tick ago."
+}

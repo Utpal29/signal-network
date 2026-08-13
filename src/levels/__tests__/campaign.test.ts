@@ -18,6 +18,8 @@ const EXPECTED_ORDER = [
   ['level-11', 'Memory'],
   ['level-12', 'Toggle'],
   ['level-13', 'Latch'],
+  ['level-14', 'Double-check'],
+  ['level-15', 'Ignition'],
 ] as const;
 
 describe('campaign registry', () => {

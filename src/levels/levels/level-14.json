@@ -1,0 +1,23 @@
+{
+  "id": "level-14",
+  "title": "Double-check",
+  "brief": "The alert fires only when the sensor reads high two ticks running.",
+  "inputs": [{ "id": "A", "label": "Sensor" }],
+  "outputs": [{ "id": "OUT", "label": "Alert" }],
+  "palette": { "AND": 1, "DFF": 1 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "A": 0 }, "out": { "OUT": 0 } },
+        { "in": { "A": 1 }, "out": { "OUT": 0 } },
+        { "in": { "A": 1 }, "out": { "OUT": 1 } },
+        { "in": { "A": 0 }, "out": { "OUT": 0 } },
+        { "in": { "A": 1 }, "out": { "OUT": 0 } },
+        { "in": { "A": 1 }, "out": { "OUT": 1 } },
+        { "in": { "A": 1 }, "out": { "OUT": 1 } }
+      ]
+    }
+  ],
+  "parGates": 2,
+  "hint": "Remember the last reading with a flip-flop, then AND it with the current one."
+}

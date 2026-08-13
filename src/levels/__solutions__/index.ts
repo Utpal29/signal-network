@@ -210,4 +210,34 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(d, out);
     return b.build();
   },
+
+  // Two in a row: OUT(t) = A(t) AND A(t-1).
+  'level-14': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const out = b.output('OUT');
+    const d = b.dff();
+    const and = b.gate('AND');
+    b.wire(a, d); // remember A
+    b.wire(a, and, 0);
+    b.wire(d, and, 1); // A AND A(t-1)
+    b.wire(and, out);
+    return b.build();
+  },
+
+  // Rising edge: OUT(t) = A(t) AND NOT A(t-1).
+  'level-15': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const out = b.output('OUT');
+    const d = b.dff();
+    const notPrev = b.gate('NOT');
+    const and = b.gate('AND');
+    b.wire(a, d);
+    b.wire(d, notPrev); // NOT A(t-1)
+    b.wire(a, and, 0);
+    b.wire(notPrev, and, 1); // A AND NOT A(t-1)
+    b.wire(and, out);
+    return b.build();
+  },
 };

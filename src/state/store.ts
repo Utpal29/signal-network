@@ -167,6 +167,10 @@ export interface GameState {
   loadTestInputs: (inputs: Record<string, boolean>) => void;
   /** Load a specific tick of a sequential test onto the board (state accrued). */
   loadTick: (testIndex: number, tick: number) => void;
+  /** Advance the sequential timeline one tick (wraps at the end). */
+  stepTick: () => void;
+  /** Return the sequential timeline to tick 0 with fresh state. */
+  resetTicks: () => void;
   run: () => void;
   skipRun: () => void;
   stopRun: () => void;
@@ -309,6 +313,20 @@ export const useGame = create<GameState>((set, get) => ({
     const activeInputs: Record<string, boolean> = {};
     for (const t of level.inputs) activeInputs[t.id] = spec[clamped].in[t.id] === 1;
     set({ activeTest: testIndex, seqTick: clamped, seqState: state, activeInputs, selection: null });
+  },
+
+  stepTick: () => {
+    const { level, activeTest, seqTick } = get();
+    const len = testTicks(level.tests[activeTest]).length;
+    sound.unlock();
+    sound.tick();
+    get().loadTick(activeTest, (seqTick + 1) % len);
+    set({ running: false });
+  },
+
+  resetTicks: () => {
+    get().loadTick(get().activeTest, 0);
+    set({ running: false });
   },
 
   gatesRemaining: (type) => {

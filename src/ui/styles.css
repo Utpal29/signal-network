@@ -943,6 +943,139 @@ a:focus-visible {
   color: var(--accent-ink);
 }
 
+.title-load {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.title-load input {
+  background: rgba(12, 36, 24, 0.7);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 12px;
+  min-width: 280px;
+  backdrop-filter: blur(4px);
+}
+.title-load-err {
+  font-size: 12px;
+  color: var(--danger);
+}
+
+/* ---- Editor panel ---- */
+.editor-panel {
+  flex: 0 0 auto;
+  width: 260px;
+  background: var(--panel);
+  border-left: 1px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+  overflow: hidden;
+}
+.editor-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--stroke);
+  background: var(--panel-2);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.editor-body {
+  padding: 16px 14px;
+  overflow-y: auto;
+}
+.editor-lead {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+.editor-lead em {
+  color: var(--accent-ink);
+  font-style: normal;
+  font-weight: 700;
+}
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.editor-field span {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.editor-field input {
+  background: var(--panel-2);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 9px 11px;
+}
+.editor-publish {
+  width: 100%;
+}
+.editor-hint {
+  margin: 16px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ---- Share modal ---- */
+.share {
+  background: var(--panel);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-lg);
+  padding: 26px 30px;
+  max-width: 440px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 179, 0, 0.1);
+  animation: pop 0.24s ease-out;
+}
+.share h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.share-sub {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.share-code {
+  width: 100%;
+  resize: none;
+  background: var(--bg);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 10px;
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+.share-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 /* ---- Ship status / Settings shared header ---- */
 .status,
 .settings {

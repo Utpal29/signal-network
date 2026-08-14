@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { useGame } from '../state/store';
 import { isGate } from '../sim/circuit';
 
-/** "level-06" -> "Level 6" for the HUD eyebrow; "sandbox" -> "Free build". */
+/** "level-06" -> "Level 6" for the HUD eyebrow; special-cases the editor modes. */
 function levelEyebrow(id: string): string {
   if (id === 'sandbox') return 'Free build';
+  if (id === 'editor') return 'Editor';
+  if (id === 'custom') return 'Shared puzzle';
   const n = parseInt(id.replace(/\D/g, ''), 10);
   return Number.isNaN(n) ? id : `Level ${n}`;
 }

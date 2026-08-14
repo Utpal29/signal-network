@@ -13,6 +13,9 @@ import { Title } from './Title';
 import { Manual } from './Manual';
 import { Stats } from './Stats';
 import { Settings } from './Settings';
+import { EditorPanel } from './Editor';
+import { ShareModal } from './ShareModal';
+import { decodeLevel } from '../levels/share';
 
 /** True when the viewport is taller than it is wide (portrait). */
 function usePortrait(): boolean {
@@ -104,29 +107,46 @@ function useShortcuts() {
   }, []);
 }
 
+/** Load a shared puzzle from a ?level=CODE URL on first mount, if present. */
+function useSharedLevel() {
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('level');
+    if (!code) return;
+    const level = decodeLevel(code);
+    if (level) useGame.getState().openCustomLevel(level);
+    // Clean the URL so a reload doesn't force the puzzle again.
+    window.history.replaceState(null, '', window.location.pathname);
+  }, []);
+}
+
 export function App() {
   const portrait = usePortrait();
   const screen = useGame((s) => s.screen);
   const sequential = useGame((s) => s.sequential);
   const sandbox = useGame((s) => s.sandbox);
+  const editing = useGame((s) => s.editing);
   useShortcuts();
+  useSharedLevel();
   if (portrait) return <RotateScreen />;
   if (screen === 'title') return <Title />;
   if (screen === 'manual') return <Manual />;
   if (screen === 'stats') return <Stats />;
   if (screen === 'settings') return <Settings />;
   if (screen === 'menu') return <LevelSelect />;
+  const noPanel = sandbox || editing;
   return (
     <div className="app">
       <Palette />
       <div className="board-wrap">
         <Board />
         <HUD />
-        <Controls />
+        {!editing && <Controls />}
       </div>
-      {!sandbox && (sequential ? <TimingDiagram /> : <TruthTable />)}
+      {editing && <EditorPanel />}
+      {!noPanel && (sequential ? <TimingDiagram /> : <TruthTable />)}
       <Victory />
       <Onboarding />
+      <ShareModal />
     </div>
   );
 }

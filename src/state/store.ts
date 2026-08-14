@@ -24,6 +24,7 @@ import { propagate, Wave } from '../sim/propagate';
 import { evaluateTick, initState, SeqState } from '../sim/evaluate';
 import { verify } from '../sim/verify';
 import { LEVELS } from '../levels';
+import { buildCustomLevel, encodeLevel } from '../levels/share';
 import { Camera, makeCamera, panBy, zoomAt, zoomToFit } from '../render/camera';
 import { GRID, snapPoint, unionBounds, Vec } from '../render/geometry';
 import {
@@ -118,6 +119,30 @@ export const SANDBOX_LEVEL: LevelSpec = {
   hint: '',
 };
 
+/**
+ * The editor board: three inputs, two outputs, and the combinational gates
+ * (deriving a truth table requires a stateless circuit). The author builds a
+ * circuit whose behaviour becomes the shared puzzle.
+ */
+export const EDITOR_LEVEL: LevelSpec = {
+  id: 'editor',
+  title: 'New puzzle',
+  brief: 'Build a circuit — its behaviour becomes the puzzle. Publish to get a share code.',
+  inputs: [
+    { id: 'A', label: 'A' },
+    { id: 'B', label: 'B' },
+    { id: 'C', label: 'C' },
+  ],
+  outputs: [
+    { id: 'X', label: 'X' },
+    { id: 'Y', label: 'Y' },
+  ],
+  palette: { NOT: 99, AND: 99, OR: 99, NAND: 99 },
+  tests: [{ in: { A: 0, B: 0, C: 0 }, out: { X: 0, Y: 0 } }],
+  parGates: 0,
+  hint: '',
+};
+
 export interface GameState {
   screen: Screen;
   level: LevelSpec;
@@ -160,6 +185,20 @@ export interface GameState {
   freeStep: () => void;
   /** Clear sandbox stored state back to zero. */
   freeReset: () => void;
+
+  // ---- level editor / custom levels ----
+  /** True while authoring a puzzle in the editor. */
+  editing: boolean;
+  /** True while playing a shared/custom level (progress isn't persisted). */
+  custom: boolean;
+  editorTitle: string;
+  /** Non-null when a share code is ready to show. */
+  shareCode: string | null;
+  openEditor: () => void;
+  setEditorTitle: (title: string) => void;
+  publish: () => void;
+  openCustomLevel: (level: LevelSpec) => void;
+  closeShare: () => void;
 
   // ---- sequential runtime (only meaningful when the level is sequential) ----
   /** True if the current level uses multi-tick tests. */
@@ -299,12 +338,17 @@ export const useGame = create<GameState>((set, get) => {
   past: [],
   future: [],
   sandbox: false,
+  editing: false,
+  custom: false,
+  editorTitle: '',
+  shareCode: null,
   sequential: false,
   seqState: {},
   activeTest: 0,
   seqTick: 0,
 
-  goToTitle: () => set({ screen: 'title', running: false, wave: null, victory: null, sandbox: false }),
+  goToTitle: () =>
+    set({ screen: 'title', running: false, wave: null, victory: null, sandbox: false, editing: false, custom: false, shareCode: null }),
 
   openSandbox: () =>
     set({
@@ -336,6 +380,55 @@ export const useGame = create<GameState>((set, get) => {
   },
 
   freeReset: () => set({ seqState: initState(get().circuit), seqTick: 0, running: false }),
+
+  openEditor: () =>
+    set({
+      screen: 'play',
+      editing: true,
+      sandbox: false,
+      custom: false,
+      shareCode: null,
+      editorTitle: '',
+      level: EDITOR_LEVEL,
+      circuit: layoutLevel(EDITOR_LEVEL),
+      camera: makeCamera(),
+      armedGate: null,
+      pendingSource: null,
+      selection: null,
+      message: null,
+      activeInputs: { A: false, B: false, C: false },
+      running: false,
+      wave: null,
+      victory: null,
+      past: [],
+      future: [],
+      sequential: false,
+      seqState: {},
+      seqTick: 0,
+    }),
+
+  setEditorTitle: (title) => set({ editorTitle: title }),
+
+  publish: () => {
+    const { circuit, editorTitle } = get();
+    const result = buildCustomLevel(circuit, EDITOR_LEVEL.inputs, EDITOR_LEVEL.outputs, editorTitle);
+    if (!result.ok) {
+      sound.error();
+      set({ message: result.error });
+      return;
+    }
+    set({ shareCode: encodeLevel(result.level) });
+  },
+
+  closeShare: () => set({ shareCode: null }),
+
+  openCustomLevel: (level) => {
+    get().openLevel(level);
+    set({ custom: true, sandbox: false, editing: false, shareCode: null });
+    // The board is already mounted (we came from the editor), so its one-time
+    // auto-fit won't re-run — fit the new circuit into view explicitly.
+    get().fitToView();
+  },
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
   goToManual: () => set({ screen: 'manual' }),
   goToStats: () => set({ screen: 'stats' }),
@@ -388,6 +481,9 @@ export const useGame = create<GameState>((set, get) => {
       past: [],
       future: [],
       sandbox: false,
+      editing: false,
+      custom: false,
+      shareCode: null,
       sequential: isSequential(level),
       seqState: {},
       activeTest: 0,
@@ -591,6 +687,13 @@ export const useGame = create<GameState>((set, get) => {
     sound.levelComplete();
     const gc = gateCount(circuit);
     const stars = starsFor(gc, level.parGates);
+    if (get().custom) {
+      // Shared/custom levels celebrate but don't touch campaign progress.
+      set({
+        victory: { levelId: level.id, stars, gateCount: gc, parGates: level.parGates, hintUsed, newBest: false },
+      });
+      return;
+    }
     const prev = progressStore.get(level.id);
     const newBest = !prev || stars > prev.stars || (stars === prev.stars && gc < prev.gateCount);
     const record: ScoreRecord = {

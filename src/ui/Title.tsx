@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useGame } from '../state/store';
 import { LEVELS } from '../levels';
+import { decodeLevel } from '../levels/share';
 import { AmbientBoard } from './AmbientBoard';
 
 /** Landing / title hero. The front door before level select. */
@@ -10,8 +12,21 @@ export function Title() {
   const goToStats = useGame((s) => s.goToStats);
   const goToSettings = useGame((s) => s.goToSettings);
   const openSandbox = useGame((s) => s.openSandbox);
+  const openEditor = useGame((s) => s.openEditor);
+  const openCustomLevel = useGame((s) => s.openCustomLevel);
   const openLevel = useGame((s) => s.openLevel);
   const continueLevel = useGame((s) => s.continueLevel);
+  const [loading, setLoading] = useState(false);
+  const [code, setCode] = useState('');
+  const [badCode, setBadCode] = useState(false);
+
+  const loadCode = () => {
+    // Accept a raw code or a full ?level=... link.
+    const raw = code.includes('level=') ? code.split('level=')[1].split('&')[0] : code;
+    const level = decodeLevel(raw.trim());
+    if (level) openCustomLevel(level);
+    else setBadCode(true);
+  };
 
   const cleared = LEVELS.filter((l) => progress[l.id]).length;
   const hasProgress = cleared > 0;
@@ -51,10 +66,32 @@ export function Title() {
         <div className="title-links">
           <button onClick={openSandbox}>Sandbox</button>
           <span>·</span>
+          <button onClick={openEditor}>Create</button>
+          <span>·</span>
+          <button onClick={() => setLoading((v) => !v)}>Load code</button>
+          <span>·</span>
           <button onClick={goToStats}>Ship status</button>
           <span>·</span>
           <button onClick={goToSettings}>Settings</button>
         </div>
+
+        {loading && (
+          <div className="title-load">
+            <input
+              type="text"
+              value={code}
+              placeholder="Paste a puzzle code or link"
+              onChange={(e) => {
+                setCode(e.target.value);
+                setBadCode(false);
+              }}
+            />
+            <button className="btn primary" onClick={loadCode}>
+              Play
+            </button>
+            {badCode && <span className="title-load-err">Not a valid code</span>}
+          </div>
+        )}
 
         {hasProgress && (
           <p className="title-progress">

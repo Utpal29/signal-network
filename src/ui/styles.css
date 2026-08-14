@@ -581,36 +581,120 @@ body,
   backdrop-filter: blur(3px);
 }
 .victory {
+  position: relative;
+  overflow: hidden;
   background: var(--panel);
   border: 1px solid var(--stroke-strong);
   border-radius: var(--radius-lg);
-  padding: 28px 32px;
+  padding: 30px 36px;
   text-align: center;
-  min-width: 300px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 179, 0, 0.08);
+  min-width: 320px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 179, 0, 0.12);
+}
+/* Radiating light behind the stars. */
+.v-rays {
+  position: absolute;
+  top: -40%;
+  left: 50%;
+  width: 380px;
+  height: 380px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 179, 0, 0.16) 0%, rgba(255, 179, 0, 0) 62%);
+  pointer-events: none;
 }
 .victory h2 {
-  margin: 0 0 12px;
+  position: relative;
+  margin: 0 0 14px;
   font-size: 18px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+.victory .stars {
+  position: relative;
+  display: inline-flex;
+  gap: 4px;
 }
 .victory .v-sub {
-  margin: 12px 0 2px;
+  margin: 12px 0 16px;
   font-weight: 700;
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
   font-size: 13px;
+  color: var(--accent-ink);
 }
-.victory .v-count {
-  margin: 0 0 18px;
-  color: var(--muted);
+.v-score {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+.v-gc {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.v-gc-label {
   font-size: 12px;
+  color: var(--muted);
+}
+.v-under {
+  font-size: 11px;
+  color: var(--good);
+  border: 1px solid var(--good);
+  border-radius: 999px;
+  padding: 2px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.v-best {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-weight: 700;
+  animation: pop 0.3s 0.5s ease-out both;
 }
 .v-actions {
+  position: relative;
   display: flex;
   gap: 8px;
   justify-content: center;
   flex-wrap: wrap;
+}
+@keyframes starpop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  70% {
+    transform: scale(1.25) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.victory .star.on.pop {
+  display: inline-block;
+  animation: starpop 0.45s ease-out both;
+  text-shadow: 0 0 12px rgba(255, 179, 0, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .victory .star.on.pop,
+  .v-best {
+    animation: none;
+  }
 }
 
 /* ---- Rotate screen (portrait v1) ---- */

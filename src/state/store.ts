@@ -52,6 +52,8 @@ export interface Victory {
   gateCount: number;
   parGates: number;
   hintUsed: boolean;
+  /** True if this clear improved on the player's previous best (or is the first). */
+  newBest: boolean;
 }
 
 const progressStore: ProgressStore = createProgressStore();
@@ -589,6 +591,8 @@ export const useGame = create<GameState>((set, get) => {
     sound.levelComplete();
     const gc = gateCount(circuit);
     const stars = starsFor(gc, level.parGates);
+    const prev = progressStore.get(level.id);
+    const newBest = !prev || stars > prev.stars || (stars === prev.stars && gc < prev.gateCount);
     const record: ScoreRecord = {
       levelId: level.id,
       gateCount: gc,
@@ -599,7 +603,7 @@ export const useGame = create<GameState>((set, get) => {
     progressStore.save(record);
     set({
       progress: progressStore.all(),
-      victory: { levelId: level.id, stars, gateCount: gc, parGates: level.parGates, hintUsed },
+      victory: { levelId: level.id, stars, gateCount: gc, parGates: level.parGates, hintUsed, newBest },
     });
   },
 

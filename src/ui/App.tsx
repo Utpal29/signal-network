@@ -44,10 +44,54 @@ function RotateScreen() {
   );
 }
 
+/** Global keyboard shortcuts, active only while playing a level. */
+function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const s = useGame.getState();
+      if (s.screen !== 'play') return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      switch (e.key) {
+        case 'r':
+        case 'R':
+          if (!s.running) s.run();
+          break;
+        case ' ':
+          e.preventDefault();
+          if (s.running) break;
+          if (s.sequential) s.stepTick();
+          else s.run();
+          break;
+        case 'Delete':
+        case 'Backspace':
+          s.deleteSelected();
+          break;
+        case 'Escape':
+          if (s.victory) s.dismissVictory();
+          else if (s.pendingSource) s.cancelWire();
+          else if (s.selection) s.clearSelection();
+          break;
+        case 'f':
+        case 'F':
+          s.fitToView();
+          break;
+        case 'm':
+        case 'M':
+          s.toggleMute();
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}
+
 export function App() {
   const portrait = usePortrait();
   const screen = useGame((s) => s.screen);
   const sequential = useGame((s) => s.sequential);
+  useShortcuts();
   if (portrait) return <RotateScreen />;
   if (screen === 'title') return <Title />;
   if (screen === 'manual') return <Manual />;

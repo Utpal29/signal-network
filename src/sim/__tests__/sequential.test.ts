@@ -126,6 +126,44 @@ describe('feedback through a DFF (toggle)', () => {
   });
 });
 
+describe('CLOCK oscillator', () => {
+  /** CLOCK -> OUT : a free-running oscillator, no inputs. */
+  function clockCircuit() {
+    const b = new CircuitBuilder();
+    const clk = b.gate('CLOCK');
+    const out = b.output('OUT');
+    b.wire(clk, out);
+    return { circuit: b.build(), clk };
+  }
+
+  it('initialises low and flips every tick', () => {
+    const { circuit, clk } = clockCircuit();
+    expect(initState(circuit)).toEqual({ [clk]: false });
+    const outs = run(circuit, Array.from({ length: 5 }, () => ({}))).map((r) => r.outputs.OUT);
+    expect(outs).toEqual([false, true, false, true, false]);
+  });
+
+  it('evaluateTick toggles the stored clock value', () => {
+    const { circuit, clk } = clockCircuit();
+    const first = evaluateTick(circuit, {}, initState(circuit));
+    expect(first.result.outputs.OUT).toBe(false);
+    expect(first.next[clk]).toBe(true);
+    const second = evaluateTick(circuit, {}, first.next);
+    expect(second.result.outputs.OUT).toBe(true);
+    expect(second.next[clk]).toBe(false);
+  });
+
+  it('is valid with no inputs (arity 0)', () => {
+    const { circuit } = clockCircuit();
+    expect(validate(circuit).ok).toBe(true);
+  });
+
+  it('treats a missing clock entry as low (flips to high)', () => {
+    const { circuit, clk } = clockCircuit();
+    expect(evaluateTick(circuit, {}, {}).next[clk]).toBe(true);
+  });
+});
+
 describe('combinational cycles are still illegal', () => {
   it('flags a NOT fed by itself (no DFF to break the loop)', () => {
     const b = new CircuitBuilder();

@@ -36,7 +36,7 @@ export function isCombinational(kind: NodeKind): kind is GateType {
 
 /** True for stateful components (their output comes from stored state). */
 export function isStateful(kind: NodeKind): kind is SeqType {
-  return kind === 'DFF';
+  return kind === 'DFF' || kind === 'CLOCK';
 }
 
 /** Number of input ports a node accepts. Terminals: input=0, output=1. */
@@ -394,7 +394,7 @@ export function gateCount(circuit: Circuit): number {
 
 /** Count components per type used in a circuit. */
 export function gateCountsByType(circuit: Circuit): Record<ComponentType, number> {
-  const counts: Record<ComponentType, number> = { NOT: 0, AND: 0, OR: 0, NAND: 0, DFF: 0 };
+  const counts: Record<ComponentType, number> = { NOT: 0, AND: 0, OR: 0, NAND: 0, DFF: 0, CLOCK: 0 };
   for (const node of Object.values(circuit.nodes)) {
     if (isGate(node.kind)) counts[node.kind] += 1;
   }

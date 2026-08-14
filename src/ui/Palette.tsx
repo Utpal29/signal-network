@@ -3,7 +3,7 @@ import { gateCountsByType } from '../sim/circuit';
 import { ComponentType } from '../sim/types';
 
 /** Display order for palette buttons (gates, then stateful parts). */
-const GATE_ORDER: ComponentType[] = ['NOT', 'AND', 'OR', 'NAND', 'DFF'];
+const GATE_ORDER: ComponentType[] = ['NOT', 'AND', 'OR', 'NAND', 'DFF', 'CLOCK'];
 
 export function Palette() {
   const level = useGame((s) => s.level);

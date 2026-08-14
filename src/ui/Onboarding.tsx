@@ -1,13 +1,16 @@
 import { useGame } from '../state/store';
 import { LEVELS } from '../levels';
+import { isSequential } from '../sim/types';
 
 /**
- * First-run onboarding for the early levels. Shows the level's `tutorialText`
- * (authored in the level JSON, so it stays theme-agnostic) as a dismissible
- * card the first time a player opens that level. Only the first three levels
- * onboard — after that the game teaches through play.
+ * First-run onboarding. Shows the level's `tutorialText` (authored in the level
+ * JSON, so it stays theme-agnostic) as a dismissible card the first time a
+ * player opens that level. Onboarding fires for the first three levels and for
+ * the first level that introduces a genuinely new mechanic — the sequential
+ * (tick-based) systems — after which the game teaches through play.
  */
 const ONBOARD_MAX_INDEX = 3;
+const FIRST_SEQUENTIAL_ID = LEVELS.find((l) => isSequential(l))?.id;
 
 export function Onboarding() {
   const level = useGame((s) => s.level);
@@ -17,7 +20,8 @@ export function Onboarding() {
 
   const index = LEVELS.findIndex((l) => l.id === level.id);
   const steps = level.tutorialText ?? [];
-  const shouldShow = index > -1 && index < ONBOARD_MAX_INDEX && steps.length > 0 && !seen[level.id];
+  const eligible = index < ONBOARD_MAX_INDEX || level.id === FIRST_SEQUENTIAL_ID;
+  const shouldShow = index > -1 && eligible && steps.length > 0 && !seen[level.id];
   if (!shouldShow) return null;
 
   return (

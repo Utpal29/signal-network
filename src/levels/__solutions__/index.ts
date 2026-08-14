@@ -282,4 +282,17 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(d1, q1out);
     return b.build();
   },
+
+  // Beacon: OUT = EN AND CLOCK (blinks while enabled).
+  'level-17': () => {
+    const b = new CircuitBuilder();
+    const en = b.input('EN');
+    const out = b.output('OUT');
+    const clk = b.gate('CLOCK');
+    const and = b.gate('AND');
+    b.wire(en, and, 0);
+    b.wire(clk, and, 1);
+    b.wire(and, out);
+    return b.build();
+  },
 };

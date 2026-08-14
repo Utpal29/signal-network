@@ -1,0 +1,22 @@
+{
+  "id": "level-17",
+  "title": "Beacon",
+  "brief": "While enabled, the beacon blinks on every other tick. While disabled, it stays dark.",
+  "inputs": [{ "id": "EN", "label": "Enable" }],
+  "outputs": [{ "id": "OUT", "label": "Beacon" }],
+  "palette": { "AND": 1, "CLOCK": 1 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "EN": 1 }, "out": { "OUT": 0 } },
+        { "in": { "EN": 1 }, "out": { "OUT": 1 } },
+        { "in": { "EN": 1 }, "out": { "OUT": 0 } },
+        { "in": { "EN": 1 }, "out": { "OUT": 1 } },
+        { "in": { "EN": 0 }, "out": { "OUT": 0 } },
+        { "in": { "EN": 1 }, "out": { "OUT": 1 } }
+      ]
+    }
+  ],
+  "parGates": 2,
+  "hint": "A CLOCK ticks on and off by itself. Let it through only while Enable is on."
+}

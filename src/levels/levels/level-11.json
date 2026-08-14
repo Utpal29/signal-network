@@ -18,5 +18,9 @@
     }
   ],
   "parGates": 1,
-  "hint": "A flip-flop (DFF) holds a value for one tick. Feed the input straight into one."
+  "hint": "A flip-flop (DFF) holds a value for one tick. Feed the input straight into one.",
+  "tutorialText": [
+    "New part: the DFF (flip-flop). It remembers — its output is whatever its input was on the previous tick.",
+    "These systems run over time. Press Run to play the timeline tick by tick, and tap any tick to inspect it."
+  ]
 }

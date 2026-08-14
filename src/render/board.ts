@@ -608,19 +608,33 @@ function drawGate(
   ctx.fillText(nodeLabel(node), cx, (tl.y + br.y) / 2 + 1);
   ctx.restore();
 
-  // Flip-flop clock notch: a small ▷ at the data-input edge, the schematic
-  // convention that marks an edge-triggered (memory) component.
+  // Stateful markers, schematic-style.
   if (isStateful(node.kind) && scale > 0.5) {
-    const port = worldToScreen(camera, inputPortPos(node, 0));
     ctx.save();
     ctx.strokeStyle = lit ? COLORS.chipLitStroke : COLORS.textDim;
     ctx.lineWidth = 1.5;
     const s = Math.max(4, 6 * scale);
-    ctx.beginPath();
-    ctx.moveTo(tl.x + 3, port.y - s);
-    ctx.lineTo(tl.x + 3 + s, port.y);
-    ctx.lineTo(tl.x + 3, port.y + s);
-    ctx.stroke();
+    if (node.kind === 'CLOCK') {
+      // A little square wave under the label — the oscillator glyph.
+      const y = br.y - Math.max(9, 11 * scale);
+      const u = Math.max(3, 4 * scale);
+      ctx.beginPath();
+      ctx.moveTo(cx - 2 * u, y + u);
+      ctx.lineTo(cx - 2 * u, y - u);
+      ctx.lineTo(cx, y - u);
+      ctx.lineTo(cx, y + u);
+      ctx.lineTo(cx + 2 * u, y + u);
+      ctx.lineTo(cx + 2 * u, y - u);
+      ctx.stroke();
+    } else {
+      // DFF: a ▷ at the data-input edge (edge-triggered memory).
+      const port = worldToScreen(camera, inputPortPos(node, 0));
+      ctx.beginPath();
+      ctx.moveTo(tl.x + 3, port.y - s);
+      ctx.lineTo(tl.x + 3 + s, port.y);
+      ctx.lineTo(tl.x + 3, port.y + s);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 }

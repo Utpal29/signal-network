@@ -12,13 +12,17 @@
 export type GateType = 'NOT' | 'AND' | 'OR' | 'NAND';
 
 /**
- * Stateful (sequential) component types. A `DFF` is a D flip-flop / unit-tick
- * memory: its output holds the value captured on the previous tick, and at the
- * tick boundary it captures whatever is on its data input. Because its output
- * depends on stored state (not on its input within the same tick), it *breaks
- * feedback loops* — a circuit may be cyclic through a DFF and still evaluate.
+ * Stateful (sequential) component types.
+ * - `DFF` — a D flip-flop / unit-tick memory: its output holds the value
+ *   captured on the previous tick, and at the tick boundary it captures whatever
+ *   is on its data input.
+ * - `CLOCK` — a free-running oscillator with no inputs: its output flips every
+ *   tick (starting low), giving a circuit its own heartbeat.
+ * Both derive their output from stored state (not from within-tick inputs), so
+ * they *break feedback loops* — a circuit may be cyclic through them and still
+ * evaluate.
  */
-export type SeqType = 'DFF';
+export type SeqType = 'DFF' | 'CLOCK';
 
 /** Anything the player can place from the palette (gates + stateful parts). */
 export type ComponentType = GateType | SeqType;
@@ -41,6 +45,7 @@ export const GATE_ARITY: Record<ComponentType, number> = {
   OR: 2,
   NAND: 2,
   DFF: 1,
+  CLOCK: 0,
 };
 
 export interface CircuitNode {

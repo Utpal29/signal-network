@@ -145,6 +145,11 @@ export function evaluateTick(
   const next: SeqState = {};
   for (const node of Object.values(circuit.nodes)) {
     if (!isStateful(node.kind)) continue;
+    if (node.kind === 'CLOCK') {
+      next[node.id] = !(state[node.id] ?? false); // free-running oscillator
+      continue;
+    }
+    // DFF: capture whatever is on the data input this tick.
     const w = drivers.get(`${node.id}:0`);
     next[node.id] = w ? result.nodeOutputs[w.from.node] ?? false : false;
   }

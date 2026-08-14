@@ -295,4 +295,223 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(and, out);
     return b.build();
   },
+
+  // --- Advanced chapter ---
+
+  // Multiplexer: OUT = (A AND NOT S) OR (B AND S).
+  'adv-01': () => {
+    const b = new CircuitBuilder();
+    const s = b.input('S');
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const out = b.output('OUT');
+    const notS = b.gate('NOT');
+    const and1 = b.gate('AND');
+    const and2 = b.gate('AND');
+    const or = b.gate('OR');
+    b.wire(s, notS);
+    b.wire(a, and1, 0);
+    b.wire(notS, and1, 1);
+    b.wire(bIn, and2, 0);
+    b.wire(s, and2, 1);
+    b.wire(and1, or, 0);
+    b.wire(and2, or, 1);
+    b.wire(or, out);
+    return b.build();
+  },
+
+  // Majority: OUT = (A AND B) OR (C AND (A OR B)).
+  'adv-02': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const c = b.input('C');
+    const out = b.output('OUT');
+    const or1 = b.gate('OR');
+    const and1 = b.gate('AND');
+    const and2 = b.gate('AND');
+    const or2 = b.gate('OR');
+    b.wire(a, or1, 0);
+    b.wire(bIn, or1, 1);
+    b.wire(a, and1, 0);
+    b.wire(bIn, and1, 1);
+    b.wire(c, and2, 0);
+    b.wire(or1, and2, 1);
+    b.wire(and1, or2, 0);
+    b.wire(and2, or2, 1);
+    b.wire(or2, out);
+    return b.build();
+  },
+
+  // Agreement (XNOR): OUT = (A AND B) OR (NOT A AND NOT B).
+  'adv-03': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const out = b.output('OUT');
+    const notA = b.gate('NOT');
+    const notB = b.gate('NOT');
+    const and1 = b.gate('AND');
+    const and2 = b.gate('AND');
+    const or = b.gate('OR');
+    b.wire(a, notA);
+    b.wire(bIn, notB);
+    b.wire(a, and1, 0);
+    b.wire(bIn, and1, 1);
+    b.wire(notA, and2, 0);
+    b.wire(notB, and2, 1);
+    b.wire(and1, or, 0);
+    b.wire(and2, or, 1);
+    b.wire(or, out);
+    return b.build();
+  },
+
+  // OR from NAND: OUT = (A NAND A) NAND (B NAND B).
+  'adv-04': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const out = b.output('OUT');
+    const notA = b.gate('NAND');
+    const notB = b.gate('NAND');
+    const nand = b.gate('NAND');
+    b.wire(a, notA, 0);
+    b.wire(a, notA, 1);
+    b.wire(bIn, notB, 0);
+    b.wire(bIn, notB, 1);
+    b.wire(notA, nand, 0);
+    b.wire(notB, nand, 1);
+    b.wire(nand, out);
+    return b.build();
+  },
+
+  // XOR from 4 NANDs.
+  'adv-05': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const out = b.output('OUT');
+    const n1 = b.gate('NAND');
+    const n2 = b.gate('NAND');
+    const n3 = b.gate('NAND');
+    const n4 = b.gate('NAND');
+    b.wire(a, n1, 0);
+    b.wire(bIn, n1, 1);
+    b.wire(a, n2, 0);
+    b.wire(n1, n2, 1);
+    b.wire(bIn, n3, 0);
+    b.wire(n1, n3, 1);
+    b.wire(n2, n4, 0);
+    b.wire(n3, n4, 1);
+    b.wire(n4, out);
+    return b.build();
+  },
+
+  // Full adder. x = A XOR B; Sum = x XOR Cin; Cout = (A AND B) OR (Cin AND x).
+  'adv-06': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const cin = b.input('Cin');
+    const sum = b.output('Sum');
+    const cout = b.output('Cout');
+    // x = A XOR B
+    const or1 = b.gate('OR');
+    const ab = b.gate('AND'); // A AND B (reused by Cout)
+    const not1 = b.gate('NOT');
+    const x = b.gate('AND');
+    b.wire(a, or1, 0);
+    b.wire(bIn, or1, 1);
+    b.wire(a, ab, 0);
+    b.wire(bIn, ab, 1);
+    b.wire(ab, not1);
+    b.wire(or1, x, 0);
+    b.wire(not1, x, 1);
+    // Sum = x XOR Cin
+    const or2 = b.gate('OR');
+    const and2 = b.gate('AND');
+    const not2 = b.gate('NOT');
+    const sumG = b.gate('AND');
+    b.wire(x, or2, 0);
+    b.wire(cin, or2, 1);
+    b.wire(x, and2, 0);
+    b.wire(cin, and2, 1);
+    b.wire(and2, not2);
+    b.wire(or2, sumG, 0);
+    b.wire(not2, sumG, 1);
+    b.wire(sumG, sum);
+    // Cout = (A AND B) OR (Cin AND x)
+    const and3 = b.gate('AND');
+    const coutG = b.gate('OR');
+    b.wire(cin, and3, 0);
+    b.wire(x, and3, 1);
+    b.wire(ab, coutG, 0);
+    b.wire(and3, coutG, 1);
+    b.wire(coutG, cout);
+    return b.build();
+  },
+
+  // Watchword: OUT(t) = K(t) AND NOT K(t-1) AND K(t-2). Two DFFs form a shift register.
+  'adv-07': () => {
+    const b = new CircuitBuilder();
+    const k = b.input('K');
+    const out = b.output('OUT');
+    const d1 = b.dff(); // K(t-1)
+    const d2 = b.dff(); // K(t-2)
+    const not1 = b.gate('NOT');
+    const and1 = b.gate('AND');
+    const and2 = b.gate('AND');
+    b.wire(k, d1);
+    b.wire(d1, d2);
+    b.wire(d1, not1);
+    b.wire(k, and1, 0);
+    b.wire(d2, and1, 1);
+    b.wire(and1, and2, 0);
+    b.wire(not1, and2, 1);
+    b.wire(and2, out);
+    return b.build();
+  },
+
+  // Serial adder: full adder with the carry held in a DFF and fed back.
+  'adv-08': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const bIn = b.input('B');
+    const sum = b.output('Sum');
+    const carry = b.dff(); // carry(t)
+    // x = A XOR B
+    const or1 = b.gate('OR');
+    const ab = b.gate('AND');
+    const not1 = b.gate('NOT');
+    const x = b.gate('AND');
+    b.wire(a, or1, 0);
+    b.wire(bIn, or1, 1);
+    b.wire(a, ab, 0);
+    b.wire(bIn, ab, 1);
+    b.wire(ab, not1);
+    b.wire(or1, x, 0);
+    b.wire(not1, x, 1);
+    // Sum = x XOR carry
+    const or2 = b.gate('OR');
+    const and2 = b.gate('AND');
+    const not2 = b.gate('NOT');
+    const sumG = b.gate('AND');
+    b.wire(x, or2, 0);
+    b.wire(carry, or2, 1);
+    b.wire(x, and2, 0);
+    b.wire(carry, and2, 1);
+    b.wire(and2, not2);
+    b.wire(or2, sumG, 0);
+    b.wire(not2, sumG, 1);
+    b.wire(sumG, sum);
+    // carry' = (A AND B) OR (carry AND x)
+    const and3 = b.gate('AND');
+    const coutG = b.gate('OR');
+    b.wire(carry, and3, 0);
+    b.wire(x, and3, 1);
+    b.wire(ab, coutG, 0);
+    b.wire(and3, coutG, 1);
+    b.wire(coutG, carry);
+    return b.build();
+  },
 };

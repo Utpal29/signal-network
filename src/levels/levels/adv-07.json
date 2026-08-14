@@ -1,0 +1,24 @@
+{
+  "id": "adv-07",
+  "title": "Watchword",
+  "brief": "Sound the alert on any tick where the last three keys were 1, 0, 1.",
+  "chapter": "advanced",
+  "inputs": [{ "id": "K", "label": "Key" }],
+  "outputs": [{ "id": "OUT", "label": "Match" }],
+  "palette": { "NOT": 1, "AND": 2, "DFF": 2 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "K": 1 }, "out": { "OUT": 0 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 1 } },
+        { "in": { "K": 1 }, "out": { "OUT": 0 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 1 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } }
+      ]
+    }
+  ],
+  "parGates": 5,
+  "hint": "Two flip-flops in a row remember the last two keys. Then it's just an AND of three conditions."
+}

@@ -24,12 +24,22 @@ import level14 from './levels/level-14.json';
 import level15 from './levels/level-15.json';
 import level16 from './levels/level-16.json';
 import level17 from './levels/level-17.json';
+import adv01 from './levels/adv-01.json';
+import adv02 from './levels/adv-02.json';
+import adv03 from './levels/adv-03.json';
+import adv04 from './levels/adv-04.json';
+import adv05 from './levels/adv-05.json';
+import adv06 from './levels/adv-06.json';
+import adv07 from './levels/adv-07.json';
+import adv08 from './levels/adv-08.json';
 
 const RAW_LEVELS: unknown[] = [
   level01, level02, level03, level04, level05,
   level06, level07, level08, level09, level10,
   // 2.0 — sequential (tick-based) levels
   level11, level12, level13, level14, level15, level16, level17,
+  // Advanced chapter — complex/optimization puzzles
+  adv01, adv02, adv03, adv04, adv05, adv06, adv07, adv08,
 ];
 
 export function loadLevels(raw: unknown[]): LevelSpec[] {

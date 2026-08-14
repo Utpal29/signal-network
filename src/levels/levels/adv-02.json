@@ -1,0 +1,25 @@
+{
+  "id": "adv-02",
+  "title": "Majority",
+  "brief": "The output turns on when at least two of the three inputs are on.",
+  "chapter": "advanced",
+  "inputs": [
+    { "id": "A", "label": "A" },
+    { "id": "B", "label": "B" },
+    { "id": "C", "label": "C" }
+  ],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "AND": 2, "OR": 2 },
+  "tests": [
+    { "in": { "A": 0, "B": 0, "C": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 0, "C": 1 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1, "C": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1, "C": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 0, "C": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1, "B": 0, "C": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1, "C": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1, "C": 1 }, "out": { "OUT": 1 } }
+  ],
+  "parGates": 4,
+  "hint": "A and B agreeing is enough — otherwise C has to break the tie."
+}

@@ -54,6 +54,15 @@ describe('validateLevel', () => {
     expect(errorPath(l)).toContain('parGates');
   });
 
+  it('accepts a valid chapter and flags an unknown one', () => {
+    const ok = clone();
+    ok.chapter = 'advanced';
+    expect(validateLevel(ok).ok).toBe(true);
+    const bad = clone();
+    bad.chapter = 'bonus';
+    expect(errorPath(bad)).toContain('chapter');
+  });
+
   it('flags empty / malformed inputs and outputs', () => {
     const l = clone();
     l.inputs = [];

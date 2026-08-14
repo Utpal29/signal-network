@@ -22,6 +22,14 @@ const EXPECTED_ORDER = [
   ['level-15', 'Ignition'],
   ['level-16', 'Counter'],
   ['level-17', 'Beacon'],
+  ['adv-01', 'Multiplexer'],
+  ['adv-02', 'Majority'],
+  ['adv-03', 'Agreement'],
+  ['adv-04', 'Only NANDs: OR'],
+  ['adv-05', 'Only NANDs: XOR'],
+  ['adv-06', 'Full adder'],
+  ['adv-07', 'Watchword'],
+  ['adv-08', 'Serial adder'],
 ] as const;
 
 describe('campaign registry', () => {

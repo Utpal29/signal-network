@@ -517,6 +517,20 @@ body,
   margin: 6px 0 24px;
   color: var(--muted);
 }
+.chapter-head {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--stroke);
+  max-width: 900px;
+}
+.chapter-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
 .level-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

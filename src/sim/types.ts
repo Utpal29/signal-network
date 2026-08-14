@@ -135,6 +135,8 @@ export interface LevelSpec {
   id: string;
   title: string;
   brief: string;
+  /** Which section of the map this level belongs to. Defaults to 'campaign'. */
+  chapter?: 'campaign' | 'advanced';
   inputs: Terminal[];
   outputs: Terminal[];
   palette: Palette;

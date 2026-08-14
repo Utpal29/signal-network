@@ -46,6 +46,9 @@ export function validateLevel(input: unknown): SchemaResult {
   if (typeof l.parGates !== 'number' || l.parGates < 0 || !Number.isInteger(l.parGates)) {
     push('parGates', 'must be a non-negative integer');
   }
+  if (l.chapter !== undefined && l.chapter !== 'campaign' && l.chapter !== 'advanced') {
+    push('chapter', "must be 'campaign' or 'advanced' when present");
+  }
 
   if (!isTerminalArray(l.inputs) || (l.inputs as unknown[]).length === 0) {
     push('inputs', 'must be a non-empty array of {id,label}');

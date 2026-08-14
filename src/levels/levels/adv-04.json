@@ -1,0 +1,20 @@
+{
+  "id": "adv-04",
+  "title": "Only NANDs: OR",
+  "brief": "Build an OR gate — but the only part in stores is the NAND.",
+  "chapter": "advanced",
+  "inputs": [
+    { "id": "A", "label": "A" },
+    { "id": "B", "label": "B" }
+  ],
+  "outputs": [{ "id": "OUT", "label": "Out" }],
+  "palette": { "NAND": 3 },
+  "tests": [
+    { "in": { "A": 0, "B": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1 }, "out": { "OUT": 1 } }
+  ],
+  "parGates": 3,
+  "hint": "A NAND fed the same signal twice is a NOT. Invert each input, then NAND them."
+}

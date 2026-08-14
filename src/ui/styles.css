@@ -646,6 +646,10 @@ a:focus-visible {
   font-size: 15px;
   line-height: 1;
 }
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 
 /* ---- Onboarding ---- */
 .onboard {

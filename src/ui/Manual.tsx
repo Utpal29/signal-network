@@ -66,7 +66,7 @@ const CONTROLS: [string, string][] = [
   ['Move around', 'Drag to pan · pinch or scroll to zoom · double-tap to fit.'],
   ['Delete', 'Select a gate or wire and press Delete, or long-press it.'],
   ['Run', 'Press Run to send pulses. Skip jumps to the result.'],
-  ['Keyboard', 'R run · Space step · Del delete · Esc cancel · F fit · M mute.'],
+  ['Keyboard', 'R run · Space step · Del delete · ⌘Z undo · Esc cancel · F fit · M mute.'],
 ];
 
 const GATES: GateType[] = ['NOT', 'AND', 'OR', 'NAND'];

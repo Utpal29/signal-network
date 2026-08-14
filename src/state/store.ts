@@ -120,6 +120,12 @@ export interface GameState {
   /** Level ids whose onboarding overlay has been dismissed (persisted). */
   onboardingSeen: Record<string, boolean>;
 
+  // ---- history (undo/redo of circuit structure) ----
+  past: Circuit[];
+  future: Circuit[];
+  undo: () => void;
+  redo: () => void;
+
   // ---- sequential runtime (only meaningful when the level is sequential) ----
   /** True if the current level uses multi-tick tests. */
   sequential: boolean;
@@ -215,7 +221,24 @@ function defaultInputs(level: LevelSpec): Record<string, boolean> {
   return out;
 }
 
-export const useGame = create<GameState>((set, get) => ({
+/** Max circuit snapshots kept for undo. */
+const HISTORY_CAP = 60;
+
+export const useGame = create<GameState>((set, get) => {
+  /**
+   * Apply a structural circuit change, recording the previous circuit for undo
+   * and clearing the redo stack. All mutations that change the graph go through
+   * here; view/input state (inputs, camera, ticks) is not part of history.
+   */
+  const commit = (next: Circuit, extra: Partial<GameState> = {}) =>
+    set((s) => ({
+      past: [...s.past.slice(-(HISTORY_CAP - 1)), s.circuit],
+      future: [],
+      circuit: next,
+      ...extra,
+    }));
+
+  return {
   screen: 'title',
   level: undefined as unknown as LevelSpec,
   circuit: { nodes: {}, wires: {} },
@@ -238,6 +261,8 @@ export const useGame = create<GameState>((set, get) => ({
   progress: progressStore.all(),
   muted: sound.isMuted(),
   onboardingSeen: loadOnboarding(),
+  past: [],
+  future: [],
   sequential: false,
   seqState: {},
   activeTest: 0,
@@ -293,11 +318,43 @@ export const useGame = create<GameState>((set, get) => ({
       hintVisible: false,
       victory: null,
       runPassed: false,
+      past: [],
+      future: [],
       sequential: isSequential(level),
       seqState: {},
       activeTest: 0,
       seqTick: 0,
     }),
+
+  undo: () => {
+    const { past, circuit, future } = get();
+    if (!past.length) return;
+    set({
+      circuit: past[past.length - 1],
+      past: past.slice(0, -1),
+      future: [circuit, ...future],
+      selection: null,
+      pendingSource: null,
+      armedGate: null,
+      running: false,
+      wave: null,
+    });
+  },
+
+  redo: () => {
+    const { past, circuit, future } = get();
+    if (!future.length) return;
+    set({
+      circuit: future[0],
+      future: future.slice(1),
+      past: [...past, circuit],
+      selection: null,
+      pendingSource: null,
+      armedGate: null,
+      running: false,
+      wave: null,
+    });
+  },
 
   loadTick: (testIndex, tick) => {
     const { level, circuit } = get();
@@ -355,8 +412,7 @@ export const useGame = create<GameState>((set, get) => ({
     const { circuit: next, id } = addGate(circuit, armedGate, snapPoint(world));
     const stillArmed = (get().level.palette[armedGate] ?? 0) - gateCountsByType(next)[armedGate] > 0;
     sound.place();
-    set({
-      circuit: next,
+    commit(next, {
       selection: { kind: 'node', id },
       armedGate: stillArmed ? armedGate : null,
       message: null,
@@ -382,7 +438,7 @@ export const useGame = create<GameState>((set, get) => ({
       return;
     }
     sound.connect();
-    set({ circuit: result.circuit, pendingSource: null, message: null, running: false });
+    commit(result.circuit, { pendingSource: null, message: null, running: false });
   },
 
   cancelWire: () => set({ pendingSource: null }),
@@ -398,12 +454,13 @@ export const useGame = create<GameState>((set, get) => ({
   },
 
   deleteNode: (id) => {
-    const node = get().circuit.nodes[id];
+    const { circuit } = get();
+    const node = circuit.nodes[id];
     if (!node || node.kind === 'input' || node.kind === 'output') return;
-    set((s) => ({ circuit: removeNode(s.circuit, id), selection: null, running: false }));
+    commit(removeNode(circuit, id), { selection: null, running: false });
   },
 
-  deleteWire: (id) => set((s) => ({ circuit: disconnect(s.circuit, id), selection: null, running: false })),
+  deleteWire: (id) => commit(disconnect(get().circuit, id), { selection: null, running: false }),
 
   toggleInput: (terminal) =>
     set((s) => ({
@@ -497,4 +554,5 @@ export const useGame = create<GameState>((set, get) => ({
     })),
 
   setMessage: (message) => set({ message }),
-}));
+  };
+});

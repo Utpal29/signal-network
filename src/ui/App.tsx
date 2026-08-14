@@ -52,6 +52,18 @@ function useShortcuts() {
       if (s.screen !== 'play') return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      // Undo / redo (⌘/Ctrl+Z, ⌘⇧Z or Ctrl+Y).
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z')) {
+        e.preventDefault();
+        if (e.shiftKey) s.redo();
+        else s.undo();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'y' || e.key === 'Y')) {
+        e.preventDefault();
+        s.redo();
+        return;
+      }
       switch (e.key) {
         case 'r':
         case 'R':

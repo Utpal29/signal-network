@@ -21,6 +21,10 @@ export function HUD() {
   const goToMenu = useGame((s) => s.goToMenu);
   const muted = useGame((s) => s.muted);
   const toggleMute = useGame((s) => s.toggleMute);
+  const canUndo = useGame((s) => s.past.length > 0);
+  const canRedo = useGame((s) => s.future.length > 0);
+  const undo = useGame((s) => s.undo);
+  const redo = useGame((s) => s.redo);
 
   useEffect(() => {
     if (!message) return;
@@ -49,6 +53,12 @@ export function HUD() {
           </div>
         </div>
         <div className="hud-actions">
+          <button className="btn ghost icon" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo">
+            ↶
+          </button>
+          <button className="btn ghost icon" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo">
+            ↷
+          </button>
           {deletable && (
             <button className="btn danger" onClick={deleteSelected}>
               Delete

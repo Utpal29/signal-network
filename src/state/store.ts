@@ -92,6 +92,30 @@ function saveOnboarding(seen: Record<string, boolean>): void {
 
 const bitToBool = (b: Bit): boolean => b === 1;
 
+/**
+ * The sandbox "level": a few inputs and outputs with every part unlocked and no
+ * objective. Its one trivial test just keeps code that reads `tests[0]` happy;
+ * the sandbox suppresses the verify/win path entirely.
+ */
+export const SANDBOX_LEVEL: LevelSpec = {
+  id: 'sandbox',
+  title: 'Sandbox',
+  brief: 'Free build — every part, no objective. Toggle inputs; Step to advance a tick.',
+  inputs: [
+    { id: 'A', label: 'A' },
+    { id: 'B', label: 'B' },
+    { id: 'C', label: 'C' },
+  ],
+  outputs: [
+    { id: 'X', label: 'X' },
+    { id: 'Y', label: 'Y' },
+  ],
+  palette: { NOT: 99, AND: 99, OR: 99, NAND: 99, DFF: 99, CLOCK: 99 },
+  tests: [{ in: { A: 0, B: 0, C: 0 }, out: { X: 0, Y: 0 } }],
+  parGates: 0,
+  hint: '',
+};
+
 export interface GameState {
   screen: Screen;
   level: LevelSpec;
@@ -125,6 +149,15 @@ export interface GameState {
   future: Circuit[];
   undo: () => void;
   redo: () => void;
+
+  // ---- sandbox (free-build) ----
+  /** True when the current board is the objective-free sandbox. */
+  sandbox: boolean;
+  openSandbox: () => void;
+  /** Advance one tick using the live inputs (sandbox manual stepping). */
+  freeStep: () => void;
+  /** Clear sandbox stored state back to zero. */
+  freeReset: () => void;
 
   // ---- sequential runtime (only meaningful when the level is sequential) ----
   /** True if the current level uses multi-tick tests. */
@@ -263,12 +296,44 @@ export const useGame = create<GameState>((set, get) => {
   onboardingSeen: loadOnboarding(),
   past: [],
   future: [],
+  sandbox: false,
   sequential: false,
   seqState: {},
   activeTest: 0,
   seqTick: 0,
 
-  goToTitle: () => set({ screen: 'title', running: false, wave: null, victory: null }),
+  goToTitle: () => set({ screen: 'title', running: false, wave: null, victory: null, sandbox: false }),
+
+  openSandbox: () =>
+    set({
+      screen: 'play',
+      sandbox: true,
+      level: SANDBOX_LEVEL,
+      circuit: layoutLevel(SANDBOX_LEVEL),
+      camera: makeCamera(),
+      armedGate: null,
+      pendingSource: null,
+      selection: null,
+      message: null,
+      activeInputs: { A: false, B: false, C: false },
+      running: false,
+      wave: null,
+      victory: null,
+      past: [],
+      future: [],
+      sequential: false,
+      seqState: {},
+      seqTick: 0,
+    }),
+
+  freeStep: () => {
+    const { circuit, activeInputs, seqState, seqTick } = get();
+    sound.unlock();
+    sound.tick();
+    set({ seqState: evaluateTick(circuit, activeInputs, seqState).next, seqTick: seqTick + 1, running: false });
+  },
+
+  freeReset: () => set({ seqState: initState(get().circuit), seqTick: 0, running: false }),
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
   goToManual: () => set({ screen: 'manual' }),
   goToStats: () => set({ screen: 'stats' }),
@@ -320,6 +385,7 @@ export const useGame = create<GameState>((set, get) => {
       runPassed: false,
       past: [],
       future: [],
+      sandbox: false,
       sequential: isSequential(level),
       seqState: {},
       activeTest: 0,

@@ -9,6 +9,7 @@ export function Title() {
   const goToManual = useGame((s) => s.goToManual);
   const goToStats = useGame((s) => s.goToStats);
   const goToSettings = useGame((s) => s.goToSettings);
+  const openSandbox = useGame((s) => s.openSandbox);
   const openLevel = useGame((s) => s.openLevel);
   const continueLevel = useGame((s) => s.continueLevel);
 
@@ -48,6 +49,8 @@ export function Title() {
         </div>
 
         <div className="title-links">
+          <button onClick={openSandbox}>Sandbox</button>
+          <span>·</span>
           <button onClick={goToStats}>Ship status</button>
           <span>·</span>
           <button onClick={goToSettings}>Settings</button>

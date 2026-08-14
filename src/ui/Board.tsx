@@ -121,9 +121,13 @@ export function Board() {
     let raf = 0;
     const render = () => {
       const s = useGame.getState();
-      // Sequential circuits are coloured from their accrued state; combinational
-      // from a fresh evaluation.
-      const values = safeEvaluate(s.circuit, s.activeInputs, s.sequential ? s.seqState : undefined);
+      // Sequential circuits and the sandbox colour from accrued state;
+      // combinational levels from a fresh evaluation.
+      const values = safeEvaluate(
+        s.circuit,
+        s.activeInputs,
+        s.sequential || s.sandbox ? s.seqState : undefined,
+      );
 
       let pulse = null;
       let powerUp: number | null = null;

@@ -67,10 +67,15 @@ function useShortcuts() {
       switch (e.key) {
         case 'r':
         case 'R':
-          if (!s.running) s.run();
+          if (s.sandbox) s.freeStep();
+          else if (!s.running) s.run();
           break;
         case ' ':
           e.preventDefault();
+          if (s.sandbox) {
+            s.freeStep();
+            break;
+          }
           if (s.running) break;
           if (s.sequential) s.stepTick();
           else s.run();
@@ -103,6 +108,7 @@ export function App() {
   const portrait = usePortrait();
   const screen = useGame((s) => s.screen);
   const sequential = useGame((s) => s.sequential);
+  const sandbox = useGame((s) => s.sandbox);
   useShortcuts();
   if (portrait) return <RotateScreen />;
   if (screen === 'title') return <Title />;
@@ -118,7 +124,7 @@ export function App() {
         <HUD />
         <Controls />
       </div>
-      {sequential ? <TimingDiagram /> : <TruthTable />}
+      {!sandbox && (sequential ? <TimingDiagram /> : <TruthTable />)}
       <Victory />
       <Onboarding />
     </div>

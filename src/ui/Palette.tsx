@@ -11,6 +11,7 @@ export function Palette() {
   const armed = useGame((s) => s.armedGate);
   const armGate = useGame((s) => s.armGate);
   const disarm = useGame((s) => s.disarm);
+  const sandbox = useGame((s) => s.sandbox);
   if (!level) return null;
 
   const types = GATE_ORDER.filter((t) => (level.palette[t] ?? 0) > 0);
@@ -31,7 +32,7 @@ export function Palette() {
             onClick={() => (isArmed ? disarm() : armGate(t))}
           >
             <span>{t}</span>
-            <span className="gate-count">{remaining} left</span>
+            <span className="gate-count">{sandbox ? '∞' : `${remaining} left`}</span>
           </button>
         );
       })}

@@ -17,6 +17,7 @@ import {
   gateCount,
   gateCountsByType,
   hasCombinationalCycle,
+  isGate,
   removeNode,
 } from '../sim/circuit';
 import { Bit, Circuit, ComponentType, isSequential, LevelSpec, testTicks } from '../sim/types';
@@ -24,7 +25,7 @@ import { propagate, Wave } from '../sim/propagate';
 import { evaluateTick, initState, SeqState } from '../sim/evaluate';
 import { verify } from '../sim/verify';
 import { LEVELS } from '../levels';
-import { buildCustomLevel, encodeLevel } from '../levels/share';
+import { buildCustomLevel, encodeLevel, fromCode, toCode } from '../levels/share';
 import { Camera, makeCamera, panBy, zoomAt, zoomToFit } from '../render/camera';
 import { GRID, snapPoint, unionBounds, Vec } from '../render/geometry';
 import {
@@ -218,6 +219,10 @@ export interface GameState {
   goToSettings: () => void;
   /** Wipe all saved progress and onboarding (Settings). */
   resetProgress: () => void;
+  /** A portable code of the player's progress (Settings → back up / transfer). */
+  exportProgressCode: () => string;
+  /** Merge an imported progress code; returns false if it wasn't valid. */
+  importProgressCode: (code: string) => boolean;
   openLevel: (level: LevelSpec) => void;
   /** The next level to play: first unsolved, or the last if all are cleared. */
   continueLevel: () => LevelSpec;
@@ -238,6 +243,8 @@ export interface GameState {
   // ---- selection / deletion ----
   select: (sel: Selection) => void;
   clearSelection: () => void;
+  /** Stamp a copy of the selected gate nearby (respects palette budget). */
+  duplicateSelected: () => void;
   deleteSelected: () => void;
   deleteNode: (id: string) => void;
   deleteWire: (id: string) => void;
@@ -440,6 +447,22 @@ export const useGame = create<GameState>((set, get) => {
     set({ progress: {}, onboardingSeen: {} });
   },
 
+  exportProgressCode: () => toCode(get().progress),
+
+  importProgressCode: (code) => {
+    const data = fromCode<Record<string, ScoreRecord>>(code);
+    if (!data || typeof data !== 'object') return false;
+    let any = false;
+    for (const rec of Object.values(data)) {
+      if (rec && typeof rec.levelId === 'string' && typeof rec.stars === 'number' && typeof rec.gateCount === 'number') {
+        progressStore.save({ ...rec, hintUsed: !!rec.hintUsed, timestamp: rec.timestamp ?? Date.now() });
+        any = true;
+      }
+    }
+    if (any) set({ progress: progressStore.all() });
+    return any;
+  },
+
   continueLevel: () => {
     // The imports are at module scope; LEVELS is the campaign in play order.
     const { progress } = get();
@@ -575,7 +598,7 @@ export const useGame = create<GameState>((set, get) => {
     }
     const { circuit: next, id } = addGate(circuit, armedGate, snapPoint(world));
     const stillArmed = (get().level.palette[armedGate] ?? 0) - gateCountsByType(next)[armedGate] > 0;
-    sound.place();
+    sound.place(armedGate);
     commit(next, {
       selection: { kind: 'node', id },
       armedGate: stillArmed ? armedGate : null,
@@ -609,6 +632,22 @@ export const useGame = create<GameState>((set, get) => {
 
   select: (sel) => set({ selection: sel, pendingSource: null, armedGate: null, message: null }),
   clearSelection: () => set({ selection: null }),
+
+  duplicateSelected: () => {
+    const { selection, circuit } = get();
+    if (selection?.kind !== 'node') return;
+    const node = circuit.nodes[selection.id];
+    if (!node || !isGate(node.kind)) return;
+    if (get().gatesRemaining(node.kind) <= 0) {
+      sound.error();
+      set({ message: `No ${node.kind} left to duplicate` });
+      return;
+    }
+    const base = node.pos ?? { x: 0, y: 0 };
+    const { circuit: next, id } = addGate(circuit, node.kind, snapPoint({ x: base.x + GRID, y: base.y + GRID }));
+    sound.place(node.kind);
+    commit(next, { selection: { kind: 'node', id }, running: false });
+  },
 
   deleteSelected: () => {
     const { selection } = get();

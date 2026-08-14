@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CircuitBuilder } from '../../sim/circuit';
 import { Terminal } from '../../sim/types';
-import { buildCustomLevel, decodeLevel, deriveTests, encodeLevel, usedTerminals } from '../share';
+import { buildCustomLevel, decodeLevel, deriveTests, encodeLevel, fromCode, toCode, usedTerminals } from '../share';
 
 const INPUTS: Terminal[] = [
   { id: 'A', label: 'A' },
@@ -95,6 +95,12 @@ describe('encode / decode', () => {
 
   it('returns null for a malformed code', () => {
     expect(decodeLevel('not*valid*base64')).toBeNull();
+  });
+
+  it('toCode / fromCode round-trip any value and reject junk', () => {
+    const value = { a: 1, b: ['x', true], c: { d: 'progress' } };
+    expect(fromCode(toCode(value))).toEqual(value);
+    expect(fromCode('%%%not-base64%%%')).toBeNull();
   });
 
   it('returns null when the decoded object is not a valid level', () => {

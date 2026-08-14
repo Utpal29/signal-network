@@ -7,6 +7,7 @@ import { draw } from '../render/board';
 import { sampleWave } from '../render/animation';
 import { evaluate, EvalResult, SeqState } from '../sim/evaluate';
 import { Circuit, testTicks } from '../sim/types';
+import { sound } from '../audio/sound';
 import { GestureController, GestureHandlers } from '../render/input';
 
 /** Duration of the power-up light sweep that plays when a run starts. */
@@ -139,6 +140,7 @@ export function Board() {
         if (tick >= ticks.length) {
           s.onAnimationComplete();
         } else if (tick !== s.seqTick) {
+          sound.tick(); // metronome as the timeline plays
           s.loadTick(s.activeTest, tick);
         }
       } else if (s.running && s.wave) {

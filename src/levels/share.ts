@@ -92,6 +92,19 @@ function fromBase64Url(s: string): string {
   return decodeURIComponent(escape(atob(b64)));
 }
 
+/** Encode any JSON-serialisable value to a URL-safe code. */
+export function toCode(value: unknown): string {
+  return toBase64Url(JSON.stringify(value));
+}
+/** Decode a URL-safe code back to a value, or null if malformed. */
+export function fromCode<T>(code: string): T | null {
+  try {
+    return JSON.parse(fromBase64Url(code.trim())) as T;
+  } catch {
+    return null;
+  }
+}
+
 /** Encode a level to a compact URL-safe code. */
 export function encodeLevel(level: LevelSpec): string {
   const minimal = {

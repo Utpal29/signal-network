@@ -18,6 +18,7 @@ export function HUD() {
   const message = useGame((s) => s.message);
   const hintVisible = useGame((s) => s.hintVisible);
   const deleteSelected = useGame((s) => s.deleteSelected);
+  const duplicateSelected = useGame((s) => s.duplicateSelected);
   const fitToView = useGame((s) => s.fitToView);
   const setMessage = useGame((s) => s.setMessage);
   const useHint = useGame((s) => s.useHint);
@@ -37,9 +38,9 @@ export function HUD() {
 
   if (!level) return null;
 
-  const deletable =
-    selection?.kind === 'wire' ||
-    (selection?.kind === 'node' && !!circuit.nodes[selection.id] && isGate(circuit.nodes[selection.id].kind));
+  const gateSelected =
+    selection?.kind === 'node' && !!circuit.nodes[selection.id] && isGate(circuit.nodes[selection.id].kind);
+  const deletable = selection?.kind === 'wire' || gateSelected;
 
   return (
     <>
@@ -62,6 +63,11 @@ export function HUD() {
           <button className="btn ghost icon" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo">
             ↷
           </button>
+          {gateSelected && (
+            <button className="btn" onClick={duplicateSelected} title="Duplicate (⌘D)">
+              Duplicate
+            </button>
+          )}
           {deletable && (
             <button className="btn danger" onClick={deleteSelected}>
               Delete

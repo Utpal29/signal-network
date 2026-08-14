@@ -12,6 +12,16 @@
 const MUTE_KEY = 'signal-network:muted:v1';
 const MASTER = 0.16;
 
+/** Placement pitch per component type. */
+const PLACE_FREQ: Record<string, number> = {
+  NOT: 160,
+  AND: 200,
+  OR: 240,
+  NAND: 180,
+  DFF: 300,
+  CLOCK: 360,
+};
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = loadMuted();
@@ -101,7 +111,8 @@ export const sound = {
     if (!muted) ensure();
   },
 
-  place: () => tone(180, 0.06, 'square', 0, 0.5),
+  // Each component gets its own placement pitch, so building has a little melody.
+  place: (type?: string) => tone(PLACE_FREQ[type ?? ''] ?? 180, 0.06, 'square', 0, 0.5),
   connect: () => {
     tone(440, 0.06, 'triangle', 0, 0.5);
     tone(660, 0.07, 'triangle', 0.05, 0.5);

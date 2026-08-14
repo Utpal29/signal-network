@@ -12,7 +12,12 @@ export function Settings() {
   const speed = useGame((s) => s.speed);
   const setSpeed = useGame((s) => s.setSpeed);
   const resetProgress = useGame((s) => s.resetProgress);
+  const exportProgressCode = useGame((s) => s.exportProgressCode);
+  const importProgressCode = useGame((s) => s.importProgressCode);
   const [confirming, setConfirming] = useState(false);
+  const [backupCode, setBackupCode] = useState('');
+  const [importText, setImportText] = useState('');
+  const [importMsg, setImportMsg] = useState('');
 
   return (
     <div className="settings">
@@ -51,6 +56,47 @@ export function Settings() {
             <span>Marching traces and sweeps follow your system setting automatically.</span>
           </div>
           <span className="set-auto">Auto</span>
+        </div>
+
+        <div className="set-row set-col">
+          <div className="set-label">
+            <strong>Back up / transfer progress</strong>
+            <span>Copy a code of your stars and best scores, or paste one from another device.</span>
+          </div>
+          <div className="set-backup">
+            <div className="set-backup-line">
+              <button className="btn" onClick={() => setBackupCode(exportProgressCode())}>
+                Show my code
+              </button>
+              {backupCode && (
+                <button
+                  className="btn ghost"
+                  onClick={() => navigator.clipboard?.writeText(backupCode).catch(() => {})}
+                >
+                  Copy
+                </button>
+              )}
+            </div>
+            {backupCode && <textarea className="share-code" readOnly rows={2} value={backupCode} onFocus={(e) => e.target.select()} />}
+            <div className="set-backup-line">
+              <input
+                type="text"
+                placeholder="Paste a code to import"
+                value={importText}
+                onChange={(e) => {
+                  setImportText(e.target.value);
+                  setImportMsg('');
+                }}
+              />
+              <button
+                className="btn"
+                onClick={() => setImportMsg(importProgressCode(importText) ? 'Imported ✓' : 'Invalid code')}
+              >
+                Import
+              </button>
+            </div>
+            {importMsg && <span className={importMsg.startsWith('Imported') ? 'set-ok' : 'set-err'}>{importMsg}</span>}
+          </div>
         </div>
 
         <div className="set-row danger-row">

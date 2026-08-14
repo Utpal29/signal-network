@@ -67,6 +67,11 @@ function useShortcuts() {
         s.redo();
         return;
       }
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'd' || e.key === 'D')) {
+        e.preventDefault();
+        s.duplicateSelected();
+        return;
+      }
       switch (e.key) {
         case 'r':
         case 'R':

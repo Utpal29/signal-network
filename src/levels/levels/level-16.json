@@ -1,0 +1,27 @@
+{
+  "id": "level-16",
+  "title": "Counter",
+  "brief": "Count up in binary every tick — 0, 1, 2, 3, repeat. Reset forces both bits back to zero.",
+  "inputs": [{ "id": "RST", "label": "Reset" }],
+  "outputs": [
+    { "id": "Q0", "label": "Bit 0" },
+    { "id": "Q1", "label": "Bit 1" }
+  ],
+  "palette": { "NOT": 3, "AND": 4, "OR": 1, "DFF": 2 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "RST": 0 }, "out": { "Q0": 0, "Q1": 0 } },
+        { "in": { "RST": 0 }, "out": { "Q0": 1, "Q1": 0 } },
+        { "in": { "RST": 0 }, "out": { "Q0": 0, "Q1": 1 } },
+        { "in": { "RST": 0 }, "out": { "Q0": 1, "Q1": 1 } },
+        { "in": { "RST": 1 }, "out": { "Q0": 0, "Q1": 0 } },
+        { "in": { "RST": 0 }, "out": { "Q0": 0, "Q1": 0 } },
+        { "in": { "RST": 0 }, "out": { "Q0": 1, "Q1": 0 } },
+        { "in": { "RST": 0 }, "out": { "Q0": 0, "Q1": 1 } }
+      ]
+    }
+  ],
+  "parGates": 10,
+  "hint": "Bit 0 toggles every tick. Bit 1 toggles only when bit 0 is on. Gate both with NOT Reset."
+}

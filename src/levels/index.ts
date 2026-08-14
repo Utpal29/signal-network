@@ -22,12 +22,13 @@ import level12 from './levels/level-12.json';
 import level13 from './levels/level-13.json';
 import level14 from './levels/level-14.json';
 import level15 from './levels/level-15.json';
+import level16 from './levels/level-16.json';
 
 const RAW_LEVELS: unknown[] = [
   level01, level02, level03, level04, level05,
   level06, level07, level08, level09, level10,
   // 2.0 — sequential (tick-based) levels
-  level11, level12, level13, level14, level15,
+  level11, level12, level13, level14, level15, level16,
 ];
 
 export function loadLevels(raw: unknown[]): LevelSpec[] {

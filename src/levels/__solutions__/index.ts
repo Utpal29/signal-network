@@ -240,4 +240,46 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(and, out);
     return b.build();
   },
+
+  // 2-bit counter with reset. Q0 toggles each tick; Q1 toggles when Q0 is set;
+  // both gated by NOT(RST). D0 = NOT(Q0) AND NOT(RST); D1 = (Q1 XOR Q0) AND NOT(RST).
+  'level-16': () => {
+    const b = new CircuitBuilder();
+    const rst = b.input('RST');
+    const q0out = b.output('Q0');
+    const q1out = b.output('Q1');
+    const d0 = b.dff(); // Q0
+    const d1 = b.dff(); // Q1
+    const notRst = b.gate('NOT');
+    const notQ0 = b.gate('NOT');
+    const and0 = b.gate('AND'); // D0
+    const orX = b.gate('OR'); // Q1 OR Q0
+    const andX = b.gate('AND'); // Q1 AND Q0
+    const notX = b.gate('NOT'); // NOT(Q1 AND Q0)
+    const xor = b.gate('AND'); // XOR = (Q1 OR Q0) AND NOT(Q1 AND Q0)
+    const and1 = b.gate('AND'); // D1
+
+    b.wire(rst, notRst);
+    // D0 = NOT(Q0) AND NOT(RST)
+    b.wire(d0, notQ0);
+    b.wire(notQ0, and0, 0);
+    b.wire(notRst, and0, 1);
+    b.wire(and0, d0);
+    // XOR(Q1, Q0)
+    b.wire(d1, orX, 0);
+    b.wire(d0, orX, 1);
+    b.wire(d1, andX, 0);
+    b.wire(d0, andX, 1);
+    b.wire(andX, notX);
+    b.wire(orX, xor, 0);
+    b.wire(notX, xor, 1);
+    // D1 = XOR AND NOT(RST)
+    b.wire(xor, and1, 0);
+    b.wire(notRst, and1, 1);
+    b.wire(and1, d1);
+    // outputs
+    b.wire(d0, q0out);
+    b.wire(d1, q1out);
+    return b.build();
+  },
 };

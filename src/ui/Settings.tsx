@@ -11,6 +11,8 @@ export function Settings() {
   const toggleMute = useGame((s) => s.toggleMute);
   const speed = useGame((s) => s.speed);
   const setSpeed = useGame((s) => s.setSpeed);
+  const storyEnabled = useGame((s) => s.storyEnabled);
+  const toggleStory = useGame((s) => s.toggleStory);
   const resetProgress = useGame((s) => s.resetProgress);
   const exportProgressCode = useGame((s) => s.exportProgressCode);
   const importProgressCode = useGame((s) => s.importProgressCode);
@@ -47,6 +49,16 @@ export function Settings() {
           </div>
           <button className="btn toggle" onClick={() => setSpeed(speed === 'fast' ? 'slow' : 'fast')}>
             {speed === 'fast' ? 'Fast' : 'Slow'}
+          </button>
+        </div>
+
+        <div className="set-row">
+          <div className="set-label">
+            <strong>Story</strong>
+            <span>Transmissions from the ship as you bring its systems online.</span>
+          </div>
+          <button className="btn toggle" onClick={toggleStory}>
+            {storyEnabled ? 'On' : 'Off'}
           </button>
         </div>
 

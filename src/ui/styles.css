@@ -711,6 +711,71 @@ body,
   }
 }
 
+/* ---- Story beat ---- */
+.story-overlay {
+  background: rgba(4, 11, 7, 0.9);
+}
+.story-panel {
+  background: #06110b;
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-lg);
+  padding: 26px 30px;
+  max-width: 560px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 179, 0, 0.06);
+  animation: pop 0.24s ease-out;
+}
+.story-header {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.story-lines {
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  min-height: 40px;
+}
+.story-lines p {
+  margin: 0 0 8px;
+  opacity: 0;
+  animation: linein 0.35s ease-out forwards;
+}
+.story-cursor {
+  color: var(--accent);
+  opacity: 0;
+  animation: linein 0.1s forwards, blink 1s steps(1) infinite;
+}
+@keyframes linein {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+.story-continue {
+  margin-top: 22px;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-panel,
+  .story-lines p,
+  .story-cursor {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 /* ---- Rotate screen (portrait v1) ---- */
 .rotate {
   position: fixed;

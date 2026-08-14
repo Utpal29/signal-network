@@ -16,7 +16,9 @@ export function Onboarding() {
   const level = useGame((s) => s.level);
   const seen = useGame((s) => s.onboardingSeen);
   const markSeen = useGame((s) => s.markOnboardingSeen);
-  if (!level) return null;
+  const activeBeat = useGame((s) => s.activeBeat);
+  // Let a story beat finish first; the onboarding shows after it's dismissed.
+  if (!level || activeBeat) return null;
 
   const index = LEVELS.findIndex((l) => l.id === level.id);
   const steps = level.tutorialText ?? [];

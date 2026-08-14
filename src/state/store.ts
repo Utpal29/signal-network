@@ -26,6 +26,7 @@ import { evaluateTick, initState, SeqState } from '../sim/evaluate';
 import { verify } from '../sim/verify';
 import { LEVELS } from '../levels';
 import { buildCustomLevel, encodeLevel, fromCode, toCode } from '../levels/share';
+import { BEAT_ON_COMPLETE, BEAT_ON_OPEN } from './story';
 import { Camera, makeCamera, panBy, zoomAt, zoomToFit } from '../render/camera';
 import { GRID, snapPoint, unionBounds, Vec } from '../render/geometry';
 import {
@@ -89,6 +90,25 @@ function loadOnboarding(): Record<string, boolean> {
 function saveOnboarding(seen: Record<string, boolean>): void {
   try {
     globalThis.localStorage?.setItem(ONBOARDING_KEY, JSON.stringify(seen));
+  } catch {
+    // best-effort
+  }
+}
+
+const STORY_KEY = 'signal-network:story:v1';
+
+function loadStory(): { enabled: boolean; seen: Record<string, boolean> } {
+  try {
+    const raw = globalThis.localStorage?.getItem(STORY_KEY);
+    if (raw) return JSON.parse(raw) as { enabled: boolean; seen: Record<string, boolean> };
+  } catch {
+    // fall through
+  }
+  return { enabled: true, seen: {} };
+}
+function saveStory(enabled: boolean, seen: Record<string, boolean>): void {
+  try {
+    globalThis.localStorage?.setItem(STORY_KEY, JSON.stringify({ enabled, seen }));
   } catch {
     // best-effort
   }
@@ -171,6 +191,14 @@ export interface GameState {
   muted: boolean;
   /** Level ids whose onboarding overlay has been dismissed (persisted). */
   onboardingSeen: Record<string, boolean>;
+
+  // ---- story mode ----
+  storyEnabled: boolean;
+  storySeen: Record<string, boolean>;
+  /** Beat id currently displayed, or null. */
+  activeBeat: string | null;
+  toggleStory: () => void;
+  dismissBeat: () => void;
 
   // ---- history (undo/redo of circuit structure) ----
   past: Circuit[];
@@ -342,6 +370,9 @@ export const useGame = create<GameState>((set, get) => {
   progress: progressStore.all(),
   muted: sound.isMuted(),
   onboardingSeen: loadOnboarding(),
+  storyEnabled: loadStory().enabled,
+  storySeen: loadStory().seen,
+  activeBeat: null,
   past: [],
   future: [],
   sandbox: false,
@@ -483,6 +514,21 @@ export const useGame = create<GameState>((set, get) => {
       return { onboardingSeen };
     }),
 
+  toggleStory: () =>
+    set((s) => {
+      const storyEnabled = !s.storyEnabled;
+      saveStory(storyEnabled, s.storySeen);
+      return { storyEnabled, activeBeat: storyEnabled ? s.activeBeat : null };
+    }),
+
+  dismissBeat: () =>
+    set((s) => {
+      if (!s.activeBeat) return {};
+      const storySeen = { ...s.storySeen, [s.activeBeat]: true };
+      saveStory(s.storyEnabled, storySeen);
+      return { storySeen, activeBeat: null };
+    }),
+
   openLevel: (level) =>
     set({
       screen: 'play',
@@ -511,6 +557,11 @@ export const useGame = create<GameState>((set, get) => {
       seqState: {},
       activeTest: 0,
       seqTick: 0,
+      // Fire this level's story beat the first time it's opened.
+      activeBeat:
+        get().storyEnabled && BEAT_ON_OPEN[level.id] && !get().storySeen[BEAT_ON_OPEN[level.id]]
+          ? BEAT_ON_OPEN[level.id]
+          : null,
     }),
 
   undo: () => {
@@ -743,6 +794,13 @@ export const useGame = create<GameState>((set, get) => {
       timestamp: Date.now(),
     };
     progressStore.save(record);
+    // A finale beat (campaign end / advanced end) is the payoff instead of the
+    // normal victory card.
+    const finaleBeat = BEAT_ON_COMPLETE[level.id];
+    if (finaleBeat && get().storyEnabled && !get().storySeen[finaleBeat]) {
+      set({ progress: progressStore.all(), activeBeat: finaleBeat });
+      return;
+    }
     set({
       progress: progressStore.all(),
       victory: { levelId: level.id, stars, gateCount: gc, parGates: level.parGates, hintUsed, newBest },

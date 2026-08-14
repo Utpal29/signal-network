@@ -15,6 +15,7 @@ import { Stats } from './Stats';
 import { Settings } from './Settings';
 import { EditorPanel } from './Editor';
 import { ShareModal } from './ShareModal';
+import { StoryBeat } from './StoryBeat';
 import { decodeLevel } from '../levels/share';
 
 /** True when the viewport is taller than it is wide (portrait). */
@@ -152,6 +153,7 @@ export function App() {
       <Victory />
       <Onboarding />
       <ShareModal />
+      <StoryBeat />
     </div>
   );
 }

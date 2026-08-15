@@ -13,7 +13,8 @@ export function Palette() {
   const disarm = useGame((s) => s.disarm);
   const sandbox = useGame((s) => s.sandbox);
   const editing = useGame((s) => s.editing);
-  const unlimited = sandbox || editing;
+  const daily = useGame((s) => s.daily);
+  const unlimited = sandbox || editing || daily;
   if (!level) return null;
 
   const types = GATE_ORDER.filter((t) => (level.palette[t] ?? 0) > 0);

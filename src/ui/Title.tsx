@@ -13,6 +13,8 @@ export function Title() {
   const goToSettings = useGame((s) => s.goToSettings);
   const openSandbox = useGame((s) => s.openSandbox);
   const openEditor = useGame((s) => s.openEditor);
+  const openDaily = useGame((s) => s.openDaily);
+  const dailyStreak = useGame((s) => s.dailyStreak);
   const openCustomLevel = useGame((s) => s.openCustomLevel);
   const openLevel = useGame((s) => s.openLevel);
   const continueLevel = useGame((s) => s.continueLevel);
@@ -64,6 +66,8 @@ export function Title() {
         </div>
 
         <div className="title-links">
+          <button onClick={openDaily}>Daily{dailyStreak > 0 ? ` 🔥${dailyStreak}` : ''}</button>
+          <span>·</span>
           <button onClick={openSandbox}>Sandbox</button>
           <span>·</span>
           <button onClick={openEditor}>Create</button>

@@ -7,6 +7,7 @@ function levelEyebrow(id: string): string {
   if (id === 'sandbox') return 'Free build';
   if (id === 'editor') return 'Editor';
   if (id === 'custom') return 'Shared puzzle';
+  if (id === 'daily') return 'Daily puzzle';
   const n = parseInt(id.replace(/\D/g, ''), 10);
   return Number.isNaN(n) ? id : `Level ${n}`;
 }

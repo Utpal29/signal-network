@@ -27,6 +27,7 @@ import { verify } from '../sim/verify';
 import { LEVELS } from '../levels';
 import { buildCustomLevel, encodeLevel, fromCode, toCode } from '../levels/share';
 import { BEAT_ON_COMPLETE, BEAT_ON_OPEN } from './story';
+import { dailyLevel, loadDaily, recordDailySolve, todayKey } from './daily';
 import { Camera, makeCamera, panBy, zoomAt, zoomToFit } from '../render/camera';
 import { GRID, snapPoint, unionBounds, Vec } from '../render/geometry';
 import {
@@ -229,6 +230,14 @@ export interface GameState {
   openCustomLevel: (level: LevelSpec) => void;
   closeShare: () => void;
 
+  // ---- daily puzzle ----
+  /** True while playing today's daily puzzle. */
+  daily: boolean;
+  dailyStreak: number;
+  /** Date key of the last solved daily. */
+  dailyDate: string;
+  openDaily: () => void;
+
   // ---- sequential runtime (only meaningful when the level is sequential) ----
   /** True if the current level uses multi-tick tests. */
   sequential: boolean;
@@ -373,6 +382,9 @@ export const useGame = create<GameState>((set, get) => {
   storyEnabled: loadStory().enabled,
   storySeen: loadStory().seen,
   activeBeat: null,
+  daily: false,
+  dailyStreak: loadDaily().streak,
+  dailyDate: loadDaily().lastDate,
   past: [],
   future: [],
   sandbox: false,
@@ -462,10 +474,15 @@ export const useGame = create<GameState>((set, get) => {
 
   openCustomLevel: (level) => {
     get().openLevel(level);
-    set({ custom: true, sandbox: false, editing: false, shareCode: null });
+    set({ custom: true, daily: false, sandbox: false, editing: false, shareCode: null });
     // The board is already mounted (we came from the editor), so its one-time
     // auto-fit won't re-run — fit the new circuit into view explicitly.
     get().fitToView();
+  },
+
+  openDaily: () => {
+    get().openCustomLevel(dailyLevel(todayKey()));
+    set({ daily: true });
   },
   goToMenu: () => set({ screen: 'menu', running: false, wave: null, victory: null }),
   goToManual: () => set({ screen: 'manual' }),
@@ -552,6 +569,7 @@ export const useGame = create<GameState>((set, get) => {
       sandbox: false,
       editing: false,
       custom: false,
+      daily: false,
       shareCode: null,
       sequential: isSequential(level),
       seqState: {},
@@ -778,7 +796,12 @@ export const useGame = create<GameState>((set, get) => {
     const gc = gateCount(circuit);
     const stars = starsFor(gc, level.parGates);
     if (get().custom) {
-      // Shared/custom levels celebrate but don't touch campaign progress.
+      // Shared/custom levels celebrate but don't touch campaign progress. The
+      // daily puzzle extends the streak.
+      if (get().daily) {
+        const next = recordDailySolve({ streak: get().dailyStreak, lastDate: get().dailyDate }, todayKey());
+        set({ dailyStreak: next.streak, dailyDate: next.lastDate });
+      }
       set({
         victory: { levelId: level.id, stars, gateCount: gc, parGates: level.parGates, hintUsed, newBest: false },
       });

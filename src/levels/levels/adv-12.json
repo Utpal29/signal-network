@@ -1,0 +1,34 @@
+{
+  "id": "adv-12",
+  "title": "Comparator",
+  "brief": "Two 2-bit numbers arrive as (A1,A0) and (B1,B0). Output ON when A is greater than B.",
+  "chapter": "advanced",
+  "inputs": [
+    { "id": "A1", "label": "A·2" },
+    { "id": "A0", "label": "A·1" },
+    { "id": "B1", "label": "B·2" },
+    { "id": "B0", "label": "B·1" }
+  ],
+  "outputs": [{ "id": "GT", "label": "A > B" }],
+  "palette": { "NOT": 4, "AND": 6, "OR": 3, "NAND": 4 },
+  "tests": [
+    { "in": { "A1": 0, "A0": 0, "B1": 0, "B0": 0 }, "out": { "GT": 0 } },
+    { "in": { "A1": 0, "A0": 0, "B1": 0, "B0": 1 }, "out": { "GT": 0 } },
+    { "in": { "A1": 0, "A0": 0, "B1": 1, "B0": 0 }, "out": { "GT": 0 } },
+    { "in": { "A1": 0, "A0": 0, "B1": 1, "B0": 1 }, "out": { "GT": 0 } },
+    { "in": { "A1": 0, "A0": 1, "B1": 0, "B0": 0 }, "out": { "GT": 1 } },
+    { "in": { "A1": 0, "A0": 1, "B1": 0, "B0": 1 }, "out": { "GT": 0 } },
+    { "in": { "A1": 0, "A0": 1, "B1": 1, "B0": 0 }, "out": { "GT": 0 } },
+    { "in": { "A1": 0, "A0": 1, "B1": 1, "B0": 1 }, "out": { "GT": 0 } },
+    { "in": { "A1": 1, "A0": 0, "B1": 0, "B0": 0 }, "out": { "GT": 1 } },
+    { "in": { "A1": 1, "A0": 0, "B1": 0, "B0": 1 }, "out": { "GT": 1 } },
+    { "in": { "A1": 1, "A0": 0, "B1": 1, "B0": 0 }, "out": { "GT": 0 } },
+    { "in": { "A1": 1, "A0": 0, "B1": 1, "B0": 1 }, "out": { "GT": 0 } },
+    { "in": { "A1": 1, "A0": 1, "B1": 0, "B0": 0 }, "out": { "GT": 1 } },
+    { "in": { "A1": 1, "A0": 1, "B1": 0, "B0": 1 }, "out": { "GT": 1 } },
+    { "in": { "A1": 1, "A0": 1, "B1": 1, "B0": 0 }, "out": { "GT": 1 } },
+    { "in": { "A1": 1, "A0": 1, "B1": 1, "B0": 1 }, "out": { "GT": 0 } }
+  ],
+  "parGates": 10,
+  "hint": "A beats B on the high bit alone (A1 and not B1). Otherwise the high bits must match, and A wins on the low bit."
+}

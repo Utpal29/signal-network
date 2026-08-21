@@ -595,4 +595,85 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(and3, out);
     return b.build();
   },
+
+  // Comparator: GT = (A1 AND NOT B1) OR ((A1 == B1) AND A0 AND NOT B0).
+  'adv-12': () => {
+    const b = new CircuitBuilder();
+    const a1 = b.input('A1');
+    const a0 = b.input('A0');
+    const b1 = b.input('B1');
+    const b0 = b.input('B0');
+    const gt = b.output('GT');
+    const nb1 = b.gate('NOT');
+    const na1 = b.gate('NOT');
+    const nb0 = b.gate('NOT');
+    b.wire(b1, nb1);
+    b.wire(a1, na1);
+    b.wire(b0, nb0);
+    // high bit decides outright: A1 AND NOT B1
+    const hi = b.gate('AND');
+    b.wire(a1, hi, 0);
+    b.wire(nb1, hi, 1);
+    // high bits equal: (A1 AND B1) OR (NOT A1 AND NOT B1)
+    const eqAnd1 = b.gate('AND');
+    const eqAnd2 = b.gate('AND');
+    const eq = b.gate('OR');
+    b.wire(a1, eqAnd1, 0);
+    b.wire(b1, eqAnd1, 1);
+    b.wire(na1, eqAnd2, 0);
+    b.wire(nb1, eqAnd2, 1);
+    b.wire(eqAnd1, eq, 0);
+    b.wire(eqAnd2, eq, 1);
+    // low bit decides on a tie: A0 AND NOT B0
+    const lo = b.gate('AND');
+    b.wire(a0, lo, 0);
+    b.wire(nb0, lo, 1);
+    const tie = b.gate('AND');
+    b.wire(eq, tie, 0);
+    b.wire(lo, tie, 1);
+    const or = b.gate('OR');
+    b.wire(hi, or, 0);
+    b.wire(tie, or, 1);
+    b.wire(or, gt);
+    return b.build();
+  },
+
+  // Gray counter: G1' = EN ? G0 : G1,  G0' = EN ? NOT G1 : G0.
+  'adv-13': () => {
+    const b = new CircuitBuilder();
+    const en = b.input('EN');
+    const g1out = b.output('G1');
+    const g0out = b.output('G0');
+    const d1 = b.dff(); // holds G1
+    const d0 = b.dff(); // holds G0
+    b.wire(d1, g1out);
+    b.wire(d0, g0out);
+    const nen = b.gate('NOT');
+    const ng1 = b.gate('NOT');
+    b.wire(en, nen);
+    b.wire(d1, ng1);
+    // G1' = (EN AND G0) OR (NOT EN AND G1)
+    const g1step = b.gate('AND');
+    const g1hold = b.gate('AND');
+    const g1next = b.gate('OR');
+    b.wire(en, g1step, 0);
+    b.wire(d0, g1step, 1);
+    b.wire(nen, g1hold, 0);
+    b.wire(d1, g1hold, 1);
+    b.wire(g1step, g1next, 0);
+    b.wire(g1hold, g1next, 1);
+    b.wire(g1next, d1);
+    // G0' = (EN AND NOT G1) OR (NOT EN AND G0)
+    const g0step = b.gate('AND');
+    const g0hold = b.gate('AND');
+    const g0next = b.gate('OR');
+    b.wire(en, g0step, 0);
+    b.wire(ng1, g0step, 1);
+    b.wire(nen, g0hold, 0);
+    b.wire(d0, g0hold, 1);
+    b.wire(g0step, g0next, 0);
+    b.wire(g0hold, g0next, 1);
+    b.wire(g0next, d0);
+    return b.build();
+  },
 };

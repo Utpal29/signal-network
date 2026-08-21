@@ -1,0 +1,28 @@
+{
+  "id": "adv-13",
+  "title": "Gray counter",
+  "brief": "While Enable is on, step the two outputs through the Gray sequence 00, 01, 11, 10. Hold when it's off.",
+  "chapter": "advanced",
+  "inputs": [{ "id": "EN", "label": "Enable" }],
+  "outputs": [
+    { "id": "G1", "label": "Bit 1" },
+    { "id": "G0", "label": "Bit 0" }
+  ],
+  "palette": { "NOT": 3, "AND": 5, "OR": 3, "DFF": 2 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "EN": 1 }, "out": { "G1": 0, "G0": 0 } },
+        { "in": { "EN": 1 }, "out": { "G1": 0, "G0": 1 } },
+        { "in": { "EN": 0 }, "out": { "G1": 1, "G0": 1 } },
+        { "in": { "EN": 1 }, "out": { "G1": 1, "G0": 1 } },
+        { "in": { "EN": 1 }, "out": { "G1": 1, "G0": 0 } },
+        { "in": { "EN": 1 }, "out": { "G1": 0, "G0": 0 } },
+        { "in": { "EN": 0 }, "out": { "G1": 0, "G0": 1 } },
+        { "in": { "EN": 1 }, "out": { "G1": 0, "G0": 1 } }
+      ]
+    }
+  ],
+  "parGates": 10,
+  "hint": "Gray stepping is simple: the next high bit is the current low bit, and the next low bit is NOT the current high bit. Use Enable to choose between stepping and holding each flip-flop."
+}

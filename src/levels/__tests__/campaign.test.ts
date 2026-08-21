@@ -33,6 +33,8 @@ const EXPECTED_ORDER = [
   ['adv-09', 'Parity keeper'],
   ['adv-10', 'Checksum'],
   ['adv-11', 'Passphrase'],
+  ['adv-12', 'Comparator'],
+  ['adv-13', 'Gray counter'],
 ] as const;
 
 describe('campaign registry', () => {

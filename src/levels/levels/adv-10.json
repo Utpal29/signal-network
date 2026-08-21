@@ -1,0 +1,34 @@
+{
+  "id": "adv-10",
+  "title": "Checksum",
+  "brief": "Output ON when an odd number of the four inputs are ON.",
+  "chapter": "advanced",
+  "inputs": [
+    { "id": "A", "label": "A" },
+    { "id": "B", "label": "B" },
+    { "id": "C", "label": "C" },
+    { "id": "D", "label": "D" }
+  ],
+  "outputs": [{ "id": "OUT", "label": "Parity" }],
+  "palette": { "NOT": 4, "AND": 6, "OR": 4, "NAND": 6 },
+  "tests": [
+    { "in": { "A": 0, "B": 0, "C": 0, "D": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 0, "C": 0, "D": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 0, "B": 0, "C": 1, "D": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 0, "B": 0, "C": 1, "D": 1 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1, "C": 0, "D": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 0, "B": 1, "C": 0, "D": 1 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1, "C": 1, "D": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 0, "B": 1, "C": 1, "D": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 0, "C": 0, "D": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 0, "C": 0, "D": 1 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1, "B": 0, "C": 1, "D": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1, "B": 0, "C": 1, "D": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1, "C": 0, "D": 0 }, "out": { "OUT": 0 } },
+    { "in": { "A": 1, "B": 1, "C": 0, "D": 1 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1, "C": 1, "D": 0 }, "out": { "OUT": 1 } },
+    { "in": { "A": 1, "B": 1, "C": 1, "D": 1 }, "out": { "OUT": 0 } }
+  ],
+  "parGates": 12,
+  "hint": "Parity is XOR. Build one XOR for each pair, then XOR those two results together."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "adv-09",
+  "title": "Parity keeper",
+  "brief": "Output ON whenever an odd number of keys have arrived so far, across all ticks.",
+  "chapter": "advanced",
+  "inputs": [{ "id": "K", "label": "Key" }],
+  "outputs": [{ "id": "OUT", "label": "Parity" }],
+  "palette": { "NOT": 2, "AND": 2, "OR": 2, "DFF": 1 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "K": 1 }, "out": { "OUT": 1 } },
+        { "in": { "K": 1 }, "out": { "OUT": 0 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 1 } },
+        { "in": { "K": 0 }, "out": { "OUT": 1 } },
+        { "in": { "K": 1 }, "out": { "OUT": 0 } }
+      ]
+    }
+  ],
+  "parGates": 5,
+  "hint": "Keep the running answer in a flip-flop. Each tick, XOR the new key into it and feed the result back in."
+}

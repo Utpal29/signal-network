@@ -30,6 +30,9 @@ const EXPECTED_ORDER = [
   ['adv-06', 'Full adder'],
   ['adv-07', 'Watchword'],
   ['adv-08', 'Serial adder'],
+  ['adv-09', 'Parity keeper'],
+  ['adv-10', 'Checksum'],
+  ['adv-11', 'Passphrase'],
 ] as const;
 
 describe('campaign registry', () => {

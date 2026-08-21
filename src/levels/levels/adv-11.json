@@ -1,0 +1,26 @@
+{
+  "id": "adv-11",
+  "title": "Passphrase",
+  "brief": "Unlock on any tick where the last four keys were 1, 1, 0, 1 — overlapping matches count.",
+  "chapter": "advanced",
+  "inputs": [{ "id": "K", "label": "Key" }],
+  "outputs": [{ "id": "OUT", "label": "Unlock" }],
+  "palette": { "NOT": 2, "AND": 3, "DFF": 3 },
+  "tests": [
+    {
+      "seq": [
+        { "in": { "K": 1 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 0 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 1 } },
+        { "in": { "K": 1 }, "out": { "OUT": 0 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 1 } },
+        { "in": { "K": 0 }, "out": { "OUT": 0 } },
+        { "in": { "K": 1 }, "out": { "OUT": 0 } }
+      ]
+    }
+  ],
+  "parGates": 7,
+  "hint": "Three flip-flops in a chain remember the last three keys. Unlock is an AND of all four conditions — one of them negated."
+}

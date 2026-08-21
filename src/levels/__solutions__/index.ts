@@ -514,4 +514,85 @@ export const SOLUTIONS: Record<string, () => Circuit> = {
     b.wire(coutG, carry);
     return b.build();
   },
+
+  // Parity keeper: running XOR held in a DFF, fed back each tick.
+  // OUT(t) = OUT(t-1) XOR K(t); DFF holds the previous parity.
+  'adv-09': () => {
+    const b = new CircuitBuilder();
+    const k = b.input('K');
+    const out = b.output('OUT');
+    const prev = b.dff(); // parity through tick t-1
+    // n = prev XOR K  (= parity through tick t)
+    const or1 = b.gate('OR');
+    const and1 = b.gate('AND');
+    const not1 = b.gate('NOT');
+    const n = b.gate('AND');
+    b.wire(prev, or1, 0);
+    b.wire(k, or1, 1);
+    b.wire(prev, and1, 0);
+    b.wire(k, and1, 1);
+    b.wire(and1, not1);
+    b.wire(or1, n, 0);
+    b.wire(not1, n, 1);
+    b.wire(n, out);
+    b.wire(n, prev); // feed the new parity back for next tick
+    return b.build();
+  },
+
+  // Checksum: OUT = A XOR B XOR C XOR D, as a tree of three AND/OR/NOT XORs.
+  'adv-10': () => {
+    const b = new CircuitBuilder();
+    const a = b.input('A');
+    const c2 = b.input('B');
+    const c3 = b.input('C');
+    const d = b.input('D');
+    const out = b.output('OUT');
+    // xor(x, y) = (x OR y) AND NOT(x AND y); returns the id of the final AND.
+    const xor = (x: string, y: string): string => {
+      const or = b.gate('OR');
+      const and = b.gate('AND');
+      const nand = b.gate('NOT');
+      const res = b.gate('AND');
+      b.wire(x, or, 0);
+      b.wire(y, or, 1);
+      b.wire(x, and, 0);
+      b.wire(y, and, 1);
+      b.wire(and, nand);
+      b.wire(or, res, 0);
+      b.wire(nand, res, 1);
+      return res;
+    };
+    const p1 = xor(a, c2);
+    const p2 = xor(c3, d);
+    const top = xor(p1, p2);
+    b.wire(top, out);
+    return b.build();
+  },
+
+  // Passphrase: overlapping 1101 detector. Three DFFs shift the last three keys.
+  // OUT(t) = K(t) AND NOT K(t-1) AND K(t-2) AND K(t-3).
+  'adv-11': () => {
+    const b = new CircuitBuilder();
+    const k = b.input('K');
+    const out = b.output('OUT');
+    const d1 = b.dff(); // K(t-1)
+    const d2 = b.dff(); // K(t-2)
+    const d3 = b.dff(); // K(t-3)
+    const not1 = b.gate('NOT');
+    const and1 = b.gate('AND');
+    const and2 = b.gate('AND');
+    const and3 = b.gate('AND');
+    b.wire(k, d1);
+    b.wire(d1, d2);
+    b.wire(d2, d3);
+    b.wire(d1, not1); // NOT K(t-1)
+    b.wire(k, and1, 0);
+    b.wire(not1, and1, 1); // K(t) AND NOT K(t-1)
+    b.wire(and1, and2, 0);
+    b.wire(d2, and2, 1); // ... AND K(t-2)
+    b.wire(and2, and3, 0);
+    b.wire(d3, and3, 1); // ... AND K(t-3)
+    b.wire(and3, out);
+    return b.build();
+  },
 };
